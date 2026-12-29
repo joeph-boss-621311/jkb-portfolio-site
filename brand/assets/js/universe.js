@@ -52,11 +52,12 @@ function place() {
   var o = { x: mix(T[i][0], T[i + 1][0], f), y: mix(T[i][1], T[i + 1][1], f), s: mix(T[i][2], T[i + 1][2], f), a: mix(T[i][3], T[i + 1][3], f),
     w: i === 0 ? 1 - f : 0, c: [mix(TINT[i][0], TINT[i + 1][0], f), mix(TINT[i][1], TINT[i + 1][1], f), mix(TINT[i][2], TINT[i + 1][2], f)] };
   o.u = unit() * o.s;
-  if (holePos && o.w > 0) { var k = o.w; o.x = mix(o.x, holePos.x, k); o.y = mix(o.y, holePos.y + scrollY / innerHeight * 2, k); o.u = mix(o.u, holePos.u / 1, k) ; }
+  if (holeEl && o.w > 0) { findHole(); var k = o.w; o.x = mix(o.x, holePos.x, k); o.y = mix(o.y, holePos.y, k); o.u = mix(o.u, holePos.u / 1, k) ; }
   return o;
 }
 var holeEl = document.getElementById('hole'), holePos = null;
-function findHole() { if (!holeEl) return; var r = holeEl.getBoundingClientRect(); holePos = { x: (r.left + r.width / 2) / innerWidth * 2 - 1, y: 1 - (r.top + scrollY + r.height / 2) / innerHeight * 2, u: r.width / 13 * (innerWidth < 900 ? 1 : .95) }; }
+function findHole() { if (!holeEl) return; var r = holeEl.getBoundingClientRect(); holePos = { x: (r.left + r.width / 2) / innerWidth * 2 - 1, y: 1 - (r.top + r.height / 2) / innerHeight * 2, u: r.width / 13 * (innerWidth < 900 ? 1 : .95) }; }
+function formed() { return window.__collapse === undefined ? 1 : window.__collapse; }
 function unit() { return innerWidth < 900 ? Math.min(W * .2, H * .12) : Math.min(W * .115, H * .2); }
 
 function measure() {
@@ -83,7 +84,7 @@ function size() {
 
 var VS = [
 'attribute vec4 aS; attribute vec3 aG; attribute vec3 aH; attribute vec3 aM;',
-'uniform float uT, uStage, uUnit, uDpr, uA, uSize; uniform vec2 uRes, uC, uTilt; uniform vec3 uTint;',
+'uniform float uT, uStage, uUnit, uDpr, uA, uSize, uForm; uniform vec2 uRes, uC, uTilt; uniform vec3 uTint;',
 'varying vec3 vCol;',
 'vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}',
 'vec3 rotX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}',
@@ -92,9 +93,10 @@ var VS = [
 '  float n=floor(s.x*4.); float r=2.15+n*.62+(s.y-.5)*.05*(1.+n);',
 '  bool planet=s.w>.9965; float a=s.z*6.2831+uT*.32/(1.+n*.7); if(planet) a=n*2.3+uT*.32/(1.+n*.7);',
 '  if(planet) r=2.15+n*.62;',
-'  vec3 p=vec3(cos(a)*r,0.,sin(a)*r); p=rotX(p,.33+n*.03); float c=cos(-.2),q=sin(-.2); p=vec3(c*p.x-q*p.y,q*p.x+c*p.y,p.z);',
+'  float fm=smoothstep(.6+n*.06,.84+n*.05,uForm); r*=mix(2.7,1.,fm); a+=(1.-fm)*(2.+n);'+
+'  vec3 p=vec3(cos(a)*r,(s.y-.5)*(1.-fm)*2.5,sin(a)*r); p=rotX(p,.33+n*.03); float c=cos(-.2),q=sin(-.2); p=vec3(c*p.x-q*p.y,q*p.x+c*p.y,p.z);',
 '  float br=planet?2.6:(.22+.3*s.y); if(length(p.xy)<1.55) br*=.12;',
-'  return vec4(p,br);',
+'  return vec4(p,br*fm);',
 '}',
 'vec4 shape(float k){',
 '  if(k<.5) return hole(aS);',
@@ -136,7 +138,7 @@ function initGL() {
   gl.useProgram(pr);
   function attr(name, data, n) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); var l = gl.getAttribLocation(pr, name); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return b; }
   attr('aS', seed, 4); attr('aG', gal, 3); attr('aH', hel, 3); var mb = attr('aM', mark, 3);
-  var U = {}; ['uT', 'uStage', 'uUnit', 'uDpr', 'uA', 'uSize', 'uRes', 'uC', 'uTilt', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+  var U = {}; ['uT', 'uStage', 'uUnit', 'uDpr', 'uA', 'uSize', 'uForm', 'uRes', 'uC', 'uTilt', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   if (document.fonts) document.fonts.load('700 170px "Space Grotesk"').then(function () { fillMark(); gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferData(gl.ARRAY_BUFFER, mark, gl.STATIC_DRAW); });
   var count = N, slow = 0;
@@ -146,7 +148,7 @@ function initGL() {
     var p = place();
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(U.uT, t); gl.uniform1f(U.uStage, stage); gl.uniform1f(U.uUnit, p.u); gl.uniform1f(U.uDpr, dpr);
-    gl.uniform1f(U.uA, p.a); gl.uniform1f(U.uSize, phone ? .95 : 1.1); gl.uniform2f(U.uRes, cv.width, cv.height);
+    gl.uniform1f(U.uA, p.a); gl.uniform1f(U.uForm, formed()); gl.uniform1f(U.uSize, phone ? .95 : 1.1); gl.uniform2f(U.uRes, cv.width, cv.height);
     gl.uniform2f(U.uC, p.x, p.y); gl.uniform2f(U.uTilt, tilt[0], tilt[1]); gl.uniform3f(U.uTint, p.c[0], p.c[1], p.c[2]);
     gl.drawArrays(gl.POINTS, 0, count);
   };
@@ -160,10 +162,11 @@ function init2D() {
     var x = seed[i * 4], y = seed[i * 4 + 1], z = seed[i * 4 + 2], w = seed[i * 4 + 3], j = i * 3, r, a, d, c, s;
     if (k === 0) {
       var n = Math.floor(x * 4), pl = w > .9965; r = 2.15 + n * .62 + (pl ? 0 : (y - .5) * .05 * (1 + n));
-      a = (pl ? n * 2.3 : z * TAU) + t * .32 / (1 + n * .7);
+      var fm = Math.max(0, Math.min(1, (formed() - .6 - n * .06) / (.24 - n * .01))); fm = fm * fm * (3 - 2 * fm); r *= mix(2.7, 1, fm);
+      a = (pl ? n * 2.3 : z * TAU) + t * .32 / (1 + n * .7) + (1 - fm) * (2 + n);
       var X = Math.cos(a) * r, Z0 = Math.sin(a) * r, el = .33 + n * .03, Y = -Math.sin(el) * Z0, Zz = Math.cos(el) * Z0; c = Math.cos(-.2); s = Math.sin(-.2);
       var rx = c * X - s * Y, ry = s * X + c * Y, br = pl ? 2.6 : .22 + .3 * y; if (Math.hypot(rx, ry) < 1.55) br *= .12;
-      return [rx, ry, Zz, br];
+      return [rx, ry + (y - .5) * (1 - fm) * 2.5, Zz, br * fm];
     }
     if (k === 1 || k === 3) { var src = k === 1 ? gal : hel, ang = k === 1 ? t * .12 : t * .45; c = Math.cos(ang); s = Math.sin(ang);
       var px = c * src[j] + s * src[j + 2], pz = c * src[j + 2] - s * src[j], py = src[j + 1];

@@ -19,10 +19,10 @@ def nav(msg,links=True):
     ul='<ul><li><a href="index.html#services">Services</a></li><li><a href="projects.html">Work</a></li><li><a href="index.html#pricing">Pricing</a></li><li><a href="book.html">Book</a></li></ul>' if links else ''
     return f'<header class="nav glass blur"><a class="logo" href="index.html">JKB<b>.</b></a>{ul}<a class="btn gold" href="{wa(msg)}">WhatsApp us</a></header>'
 def hero(badge,h1,lead,msg,book,stats=''):
-    return f'''<div class="wrap hero" data-stage="0"><div>
+    return f'''<div class="hero-track" data-stage="0"><div class="wrap hero"><div>
 <span class="pill"><i></i>{badge}</span><h1>{h1}</h1><p class="lead">{lead}</p>
-<div class="row"><a class="btn gold" href="{wa(msg)}">Chat with us on WhatsApp →</a><a class="btn" href="{book}">Book a session</a></div>{stats}
-</div><div class="hole" id="hole" aria-hidden="true"><canvas></canvas></div></div>'''
+<div class="row"><a class="btn gold" href="{wa(msg)}">Chat with us on WhatsApp →</a><a class="btn" href="{book}">Book a session</a></div>
+</div><div class="hole" id="hole" aria-hidden="true"><canvas></canvas></div><span class="cue" aria-hidden="true">Scroll to collapse the star ↓</span></div></div>'''+(f'<div class="wrap">{stats}</div>' if stats else '')
 def sec(id,stage,eyebrow,h2,lead,body,cls=''):
     return f'<section id="{id}" data-stage="{stage}" class="{cls}"><div class="wrap"><p class="eyebrow">{eyebrow}</p><h2>{h2}</h2>'+(f'<p class="lead">{lead}</p>' if lead else '')+body+'</div></section>'
 P={ # id: image, name, tag, line
@@ -62,7 +62,7 @@ def end(niche,msg):
 <label>What do you need?<textarea name="details" rows="3" required maxlength="1500"></textarea></label><input name="company" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
 <button class="btn gold">Send my request</button><p role="status" class="lead"></p></form></div></section>'''
 def foot(msg):
-    return f'''<footer><div class="wrap"><div><a class="logo" href="index.html">JKB<b>.</b></a><p>Websites and AI automation for clients worldwide.</p></div>
+    return f'''<div class="void" aria-hidden="true"></div><footer><div class="wrap"><div><a class="logo" href="index.html">JKB<b>.</b></a><p>Websites and AI automation for clients worldwide.</p></div>
 <div class="row"><a href="projects.html">Projects</a><a href="ventures.html">Ventures</a><a href="start.html">Start a project</a><a href="contact.html">Contact</a><a href="https://www.instagram.com/jkb.global">Instagram</a><a href="https://www.tiktok.com/@jkb.global">TikTok</a><a href="https://www.fiverr.com/s/611mkZP">Fiverr</a><a href="mailto:jkb.global0@gmail.com">Email</a></div></div></footer>
 <nav class="dock glass blur" aria-label="Contact"><a class="btn gold" href="{wa(msg)}">WhatsApp us</a><a class="btn" href="#start">Get a quote</a></nav>
 <script src="assets/js/blackhole.js?v={V}" defer></script><script src="assets/js/universe.js?v={V}" defer></script><script src="assets/js/ui.js?v={V}" defer></script></body></html>'''
