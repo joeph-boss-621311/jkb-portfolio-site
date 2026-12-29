@@ -9,7 +9,7 @@ var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var RIN = 2.35, ROUT = 10.5, HX = 13, HY = 8.125;
 
 function tracer(o) {
-  var W = o.w, H = o.h, A = new Float32Array(W * H * 4), B = new Float32Array(W * H * 4);
+  var W = o.w, H = o.h, A = new Float32Array(W * H * 4).fill(90), B = new Float32Array(W * H * 4);
   var D = 34, el = o.el, ce = Math.cos(el), se = Math.sin(el);
   for (var j = 0; j < H; j++) for (var i = 0; i < W / 2; i++) {
     var sx = ((i + .5) / W * 2 - 1) * o.hx, sy = ((j + .5) / H * 2 - 1) * o.hy;
@@ -182,7 +182,7 @@ function loop(draw) {
 
 var probe = document.createElement('canvas').getContext('webgl'), gpu = !!(probe && probe.getExtension('OES_texture_float'));
 var big = innerWidth >= 900;
-trace({ w: gpu ? (big ? 960 : 720) : 440, h: gpu ? (big ? 600 : 450) : 275, hx: HX, hy: HY, el: .17, rin: RIN, rout: ROUT }, function (lut) {
+trace({ w: gpu ? (big ? 960 : 720) : 440, h: gpu ? (big ? 600 : 450) : 275, hx: HX, hy: HY, el: .17, rin: 1, rout: ROUT + 7 }, function (lut) {
   box.setAttribute('data-gl', gpu ? '1' : '0');
   if (!gpu || !startGL(lut)) { box.setAttribute('data-gl', '0'); start2D(lut); }
 });
