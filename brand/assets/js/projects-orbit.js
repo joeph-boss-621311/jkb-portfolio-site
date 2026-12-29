@@ -1,5 +1,5 @@
 (() => {
-  const big = [...document.querySelectorAll(".projects-grid > .proj-card")];
+  const big = [...document.querySelectorAll(".projects-grid > .case, .projects-grid > .proj-card")];
   const all = document.querySelectorAll("[data-card]");
   const cnt = document.getElementById("visibleCount"); if (cnt) cnt.textContent = all.length;
   const hero = document.querySelector(".projects-hero");
