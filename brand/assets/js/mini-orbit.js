@@ -65,7 +65,7 @@
       ctx.arc(px, py, size * 0.06, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(animate);
+    if (innerWidth > 900) __next(instances[0].ctx.canvas, animate);
   }
   requestAnimationFrame(animate);
 })();

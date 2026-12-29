@@ -1,4 +1,5 @@
 (function () {
+  if (innerWidth <= 900) return;
   const canvas = document.createElement('canvas');
   canvas.id = 'pageStarfield';
   canvas.setAttribute('aria-hidden', 'true');

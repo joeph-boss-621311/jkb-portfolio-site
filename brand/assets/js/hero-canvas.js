@@ -4,7 +4,7 @@
   const ctx = canvas.getContext('2d');
   const hero = document.getElementById('hero');
 
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, innerWidth <= 900 ? 1.25 : 2);
   let width, height;
   const dimColor = [242, 240, 236];
   const starColor = [242, 240, 236];
@@ -270,7 +270,7 @@
       }
     }
 
-    requestAnimationFrame(animate);
+    __next(canvas,animate);
   }
 
   resize();

@@ -81,7 +81,7 @@
         ctx.arc(px, py, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
-      requestAnimationFrame(draw);
+      __next(canvas, draw);
     }
     requestAnimationFrame(draw);
   })();
@@ -139,7 +139,7 @@
         ctx.arc(px, py, 2.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      requestAnimationFrame(draw);
+      __next(canvas, draw);
     }
     requestAnimationFrame(draw);
   })();
@@ -199,7 +199,7 @@
         drawArc(sp, lp, t, 0);
         drawArc(sp, rp, t, 0.5);
       }
-      requestAnimationFrame(draw);
+      __next(canvas, draw);
     }
     requestAnimationFrame(draw);
   })();

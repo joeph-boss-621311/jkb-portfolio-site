@@ -35,14 +35,14 @@ if (hamburger && mobileMenu) {
 
 // ===== FADE UP ON SCROLL =====
 const obs = new IntersectionObserver(entries => {
-  entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 70); });
-}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 25); });
+}, { threshold: 0, rootMargin: '0px 0px 60px 0px' });
 document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
 
 // ===== STAT COUNTERS =====
 function countUp(el) {
   const target = parseInt(el.dataset.count);
-  const dur = 1800; const start = performance.now();
+  const dur = 700; const start = performance.now();
   const tick = now => {
     const p = Math.min((now - start) / dur, 1);
     const e = 1 - Math.pow(1 - p, 3);

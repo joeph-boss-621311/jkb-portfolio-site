@@ -14,7 +14,7 @@
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, dpr = 1, F = 1, cx = 0, cy = 0;
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(innerWidth < 900 ? 1.25 : 2, window.devicePixelRatio || 1);
     W = stage.clientWidth; H = stage.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     F = Math.min(W, H * 1.15) * 0.62;
@@ -23,7 +23,7 @@
 
   const GAP = 3.2, D0 = 1.35;
   const stars = [];
-  for (let i = 0; i < 220; i++) stars.push({ a: Math.random() * TAU, r: .25 + Math.random() * 2.2, z: Math.random() * 18, w: .5 + Math.random() });
+  for (let i = 0; i < (innerWidth < 900 ? 80 : 180); i++) stars.push({ a: Math.random() * TAU, r: .25 + Math.random() * 2.2, z: Math.random() * 18, w: .5 + Math.random() });
   const GOLD = (a) => 'rgba(230,176,119,' + a + ')';
   const PALE = (a) => 'rgba(243,207,152,' + a + ')';
 
@@ -165,7 +165,7 @@
   let raf = 0, vis = true, last = performance.now();
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; tt += dt;
-    const nx = cur + (tgt - cur) * (1 - Math.pow(.0008, dt)); vel = (nx - cur) / Math.max(dt, .001) * .05; cur = nx;
+    const nx = cur + (tgt - cur) * (1 - Math.pow(1e-9, dt)); vel = (nx - cur) / Math.max(dt, .001) * .05; cur = nx;
     draw();
     raf = vis ? requestAnimationFrame(frame) : 0;
   }
