@@ -16,7 +16,7 @@ var items=sc.map(function(el,i){el.classList.add('sc');el.style.setProperty('--d
 /* featured work: vertical scroll drives a sideways film */
 var pin=d.querySelector('.hs'),stick=pin&&pin.firstElementChild,rail=pin&&pin.querySelector('.hs-rail'),cards=rail?$('.fp-card',rail):[],span=0;
 function measure(){if(!pin)return;span=Math.max(0,rail.scrollWidth-stick.clientWidth);pin.style.height=(span+innerHeight)+'px'}
-measure();addEventListener('resize',measure);addEventListener('load',measure);
+measure();addEventListener('resize',measure);addEventListener('load',function(){measure();if(location.hash){var t=d.getElementById(location.hash.slice(1));if(t)t.scrollIntoView({behavior:'instant'})}});
 var hero=d.getElementById('hero'),hk=hero?$('.hero-content > *',hero):[];
 if(hero&&!hk.length){var c=hero.querySelector('.hero-title,h1');if(c)hk=[].slice.call(c.parentNode.children)}
 hk.forEach(function(k,i){k.classList.add('hk');k.style.setProperty('--i',i)});
