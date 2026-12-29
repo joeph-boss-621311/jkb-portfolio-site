@@ -12,11 +12,11 @@ wr('assets/css/brand.css',fx)
 S=lambda n:'/s/'+n
 def rng(k,a): return [S(f'{k}-{i}') for i in a]
 # key: (desktop, phone)
-SH={'safegate':(rng('safegate',[1,4,2,5]),rng('safegate',[3])),
-'mason':(rng('mason',[1,2,3]),rng('mason',[4,5])),'wenzel':(rng('wenzel',[1,2,3]),rng('wenzel',[4,5])),
-'ethan':(rng('ethan',[1,2,3]),rng('ethan',[4,5])),'andre':(rng('andre',[1,2,3,4]),rng('andre',[5,6])),
+SH={'safegate':(rng('safegate',[1,4,5]),rng('safegate',[3])),
+'mason':(rng('mason',[1,2]),rng('mason',[4])),'wenzel':(rng('wenzel',[1,2,3]),rng('wenzel',[4,5])),
+'ethan':(rng('ethan',[1,2,3]),rng('ethan',[4,5])),'andre':(rng('andre',[1,2,3,4]),rng('andre',[5])),
 'medics':(rng('medics',[1,2]),rng('medics',[3,4])),'floatbook':([],rng('floatbook',[1,3,2,4,5,6])),
-'omodelight':(rng('omo',[1,2,3,4]),rng('omo',[5,6])),'wlbc':(rng('wlbc',[1,2,3,4]),rng('wlbc',[5,6]))}
+'omodelight':(rng('omo',[1,2,3,4]),rng('omo',[5,6])),'wlbc':(rng('wlbc',[1,3,4]),rng('wlbc',[5]))}
 P=[('safegate','SafeGate','Web App · In-House','personal webapp','Escrow for Nigerian social commerce. Money is held while the seller ships. Seller screen shown with demo data.','https://safegate.com.ng'),
 ('mason','Mason Ecom','Portfolio · Client','client','Dropshipping coach site with a scroll-opening bag, live store previews and package buttons.','https://masonecom.site'),
 ('wenzel','Coach Wenzel','Portfolio · Client','client','A 48-hour store build story told as you scroll, with 3D gold art and packages.','https://wenzelecom.site'),
