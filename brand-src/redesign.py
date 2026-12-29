@@ -31,7 +31,7 @@ css='''/* services deck */
 .dk{position:sticky;top:calc(84px + var(--i)*10px)}
 .dk-in{transform-origin:50% 0;border-radius:30px;padding:22px 24px 26px;background:linear-gradient(160deg,#2a2015,#120e0a 60%);border:1px solid rgba(230,176,119,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 -14px 34px rgba(0,0,0,.5)}
 [data-theme=light] .dk-in{background:linear-gradient(160deg,#fffaf1,#f3e7d3)}
-.dk .os-card.dk-art{height:150px;padding:0;margin-bottom:12px;background:none;box-shadow:none;border:0}.dk .os-card.dk-art::before{display:none}.dk-art svg{width:100%;height:100%}
+.dk .os-card.dk-art{display:block;overflow:hidden;height:150px;padding:0;margin-bottom:12px;background:none;box-shadow:none;border:0}.dk .os-card.dk-art::before{display:none}.dk-art svg{width:100%;height:100%}
 .dk .os-num{font-size:42px}.dk .os-title{font-size:clamp(24px,4vw,34px);margin-bottom:8px}.dk .os-desc{margin-bottom:16px}.dk .os-link{display:inline-flex;gap:8px;min-height:44px;align-items:center;padding:0 20px;border-radius:99px;background:var(--foil);color:#1b1206;font-weight:600}.dk .os-link span{color:#1b1206}
 @media(max-height:700px){.dk .os-card.dk-art{display:none}}
 /* expertise meters */
