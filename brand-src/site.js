@@ -21,7 +21,7 @@ async function send(form){
     const {company,...mail}=data;
     fetch('https://formspree.io/f/mgopgyga',{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({...mail,_subject:data.kind==='booking'?'New session request':'New project brief'})}).catch(()=>{});
     st.textContent=data.kind==='booking'?'Requested. We will confirm your time by email or WhatsApp.':'Received. We will reply by email or WhatsApp.';
-    form.reset();try{localStorage.removeItem('jkb-brief')}catch{};btn.textContent='Sent ✓';
+    form.reset();if(form.id==='book')pickDay($('.days [aria-pressed=true]').dataset.d);try{localStorage.removeItem('jkb-brief')}catch{};btn.textContent='Sent ✓';
   }catch(e){st.textContent=e.message;btn.disabled=false;if(form.id==='book')pickDay(form.elements.date.value)}
 }
 const book=$('#book');let pickDay;
