@@ -1,0 +1,1 @@
+(function(){var s=document.querySelectorAll(".bp-step");if(!s.length)return;if(!("IntersectionObserver"in window)){s.forEach(function(e){e.classList.add("in")});return}var o=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}})},{threshold:.25});s.forEach(function(e){o.observe(e)})})();
