@@ -61,7 +61,7 @@ head=sec[:sec.index('<div class="fp-track-wrap">')]
 head=re.sub(r'<div class="fp-carousel-nav">.*?</button>\s*</div>\s*(?=<a data-cms="index-a-32")','',head,flags=re.S)
 sec=head+'</div>\n    <div class="hs"><div class="hs-stick"><div class="hs-rail">'+cards+'</div><div class="hs-bar"><i class="hs-fill"></i></div></div></div>\n    <div class="container">\n      '
 for k,n in {'safegate':'safegate-1','mason':'mason-1','wenzel':'wenzel-1','ethan':'ethan-1','andre':'andre-1','medics':'medics-1','omodelight':'omo-1','wlbc':'wlbc-1'}.items():
-    old=f'assets/shots/{k}.webp'; sec=sec.replace(old,S(n)); s=s.replace(old,S(n))
+    old=f'assets/shots/{k}.webp'; sec=sec.replace(old,S(n))
     s=s
 s=s[:a]+sec+s[z:]
 for k,n in {'safegate':'safegate-1','mason':'mason-1','wenzel':'wenzel-1','ethan':'ethan-1','andre':'andre-1','medics':'medics-1','omodelight':'omo-1','wlbc':'wlbc-1'}.items():
