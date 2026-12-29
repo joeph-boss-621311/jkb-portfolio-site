@@ -72,3 +72,11 @@ for f in os.listdir(O):
         s=rd(f).replace('<script src="assets/js/fx.js"></script>','<script src="assets/js/motion.js"></script>').replace('<link rel="stylesheet" href="assets/css/brand.css">','<link rel="stylesheet" href="assets/css/brand.css">\n  <link rel="stylesheet" href="assets/css/motion.css">')
         wr(f,s)
 os.remove(O+'/assets/js/fx.js')
+# older cards: drop the small JKB Luxe duplicate and continue the numbering after the showcases
+s=rd('projects.html')
+i=s.index('>JKB Luxe</h3>'); a=s.rfind('<div class="proj-card-sm',0,i); z=s.index('<div class="proj-card-sm',i)
+s=s[:a]+s[z:]
+c=[11]
+def num(m): c[0]+=1; return f'<div class="proj-number">{c[0]}</div>'
+s=re.sub(r'<div class="proj-number">\d+</div>',num,s)
+wr('projects.html',s)
