@@ -120,7 +120,7 @@ for n in ['book.html','start.html','contact.html','ventures.html','safegate.html
         s=re.sub(r'(<body[^>]*>)',r'\1<canvas id="universe" data-fixed="1" aria-hidden="true"></canvas>',s,count=1)
         s=s.replace('</body>','<script src="assets/js/universe.js?v='+V+'" defer></script></body>')
         write(n,s)
-write('assets/css/space.css','''#universe{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;opacity:.75}
+write('assets/css/space.css','''#universe{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;opacity:.4}
 html{background:#050406}body{background:transparent!important;isolation:isolate}
 #pageStarfield,.page-hero-orb{display:none!important}
 .page-hero,.page-hero-section,main>section{background:transparent!important}''')

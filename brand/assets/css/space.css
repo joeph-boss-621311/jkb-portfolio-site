@@ -1,4 +1,4 @@
-#universe{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;opacity:.75}
+#universe{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;opacity:.4}
 html{background:#050406}body{background:transparent!important;isolation:isolate}
 #pageStarfield,.page-hero-orb{display:none!important}
 .page-hero,.page-hero-section,main>section{background:transparent!important}
