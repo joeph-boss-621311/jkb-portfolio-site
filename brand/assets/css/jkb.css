@@ -47,7 +47,7 @@ h1{font-size:clamp(40px,6.2vw,80px);margin:22px 0 18px;text-shadow:0 2px 30px rg
 .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;max-width:470px;padding:16px 4px;text-align:center}
 .stats b{display:block;font:700 27px 'Space Grotesk';color:var(--gold2)}.stats span{font:500 9.5px 'JetBrains Mono';letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 @media(max-width:900px){
- .hero{grid-template-columns:1fr;align-content:start;padding:76px 0 40px;gap:0}
+ .hero{grid-template-columns:minmax(0,1fr);align-content:start;padding:76px 0 40px;gap:0}
  .hole{order:-1;width:132vw;margin-left:calc(-16vw - 20px);margin-top:-14px;margin-bottom:-22px}
  h1{margin:16px 0 14px;font-size:clamp(38px,11.4vw,62px)}
  .hero .row{display:grid;grid-template-columns:1fr}.hero .lead{margin-bottom:22px}

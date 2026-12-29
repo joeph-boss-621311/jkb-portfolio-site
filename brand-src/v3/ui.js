@@ -7,7 +7,7 @@ var st=document.body.style;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var m=moods[+e.target.dataset.stage]||moods[0];st.setProperty('--m1',m[0]);st.setProperty('--m2',m[1]);st.setProperty('--mx',m[2]);st.setProperty('--my',m[3])})},{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('[data-stage]').forEach(function(s){io.observe(s)});
 /* dock hides while a form is on screen */
-var dock=document.querySelector('.dock'),forms=document.querySelectorAll('form');
+var dock=document.querySelector('.dock'),forms=document.querySelectorAll('form,.hero .row');
 if(dock&&forms.length){var f=new IntersectionObserver(function(es){es.forEach(function(e){dock.classList.toggle('off',e.isIntersecting)})},{threshold:.25});forms.forEach(function(x){f.observe(x)})}
 /* tell the ad pixels about a lead */
 function lead(kind){try{window.ttq&&ttq.track(kind==='form'?'SubmitForm':'Contact')}catch(e){}try{window.fbq&&fbq('track',kind==='form'?'Lead':'Contact')}catch(e){}try{window.gtag&&gtag('event','generate_lead',{method:kind})}catch(e){}}
