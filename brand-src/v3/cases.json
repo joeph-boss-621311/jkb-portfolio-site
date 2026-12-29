@@ -1,0 +1,167 @@
+[
+ {
+  "id": "safegate",
+  "name": "SafeGate",
+  "badge": "Web App · In-House",
+  "text": "Escrow built for the Nigerian market. Money is held while the seller ships. Seller screen shown with demo data.",
+  "live": "https://safegate.com.ng",
+  "desk": [
+   "/s/safegate-1",
+   "/s/safegate-4",
+   "/s/safegate-5"
+  ],
+  "phone": [
+   "/s/safegate-3"
+  ]
+ },
+ {
+  "id": "mason",
+  "name": "Mason Ecom",
+  "badge": "Portfolio · Client",
+  "text": "Dropshipping coach site with a scroll-opening bag, live store previews and package buttons.",
+  "live": "https://masonecom.site",
+  "desk": [
+   "/s/mason-1",
+   "/s/mason-2"
+  ],
+  "phone": [
+   "/s/mason-4"
+  ]
+ },
+ {
+  "id": "wenzel",
+  "name": "Coach Wenzel",
+  "badge": "Portfolio · Client",
+  "text": "A 48-hour store build story told as you scroll, with 3D gold art and packages.",
+  "live": "https://wenzelecom.site",
+  "desk": [
+   "/s/wenzel-1",
+   "/s/wenzel-2",
+   "/s/wenzel-3"
+  ],
+  "phone": [
+   "/s/wenzel-4",
+   "/s/wenzel-5"
+  ]
+ },
+ {
+  "id": "ethan",
+  "name": "Ethan Ecom",
+  "badge": "Portfolio · Client",
+  "text": "Black and silver coaching site with story, services, past work and pricing.",
+  "live": "https://expertethan.site",
+  "desk": [
+   "/s/ethan-1",
+   "/s/ethan-2",
+   "/s/ethan-3"
+  ],
+  "phone": [
+   "/s/ethan-4",
+   "/s/ethan-5"
+  ]
+ },
+ {
+  "id": "andre",
+  "name": "ExpertAndre",
+  "badge": "Portfolio · Client",
+  "text": "Personal brand site for an e-commerce strategist, with work, packages and free guides.",
+  "live": "https://andrecom.site",
+  "desk": [
+   "/s/andre-1",
+   "/s/andre-2",
+   "/s/andre-3",
+   "/s/andre-4"
+  ],
+  "phone": [
+   "/s/andre-5"
+  ]
+ },
+ {
+  "id": "medics",
+  "name": "MedicsConnect",
+  "badge": "Platform · Client",
+  "text": "Verified community for medical professionals: matching, chat and coins. Preview; app screen uses demo data.",
+  "live": "https://medicsconnect.com",
+  "desk": [
+   "/s/medics-1",
+   "/s/medics-2"
+  ],
+  "phone": [
+   "/s/medics-3",
+   "/s/medics-4"
+  ]
+ },
+ {
+  "id": "floatbook",
+  "name": "FloatBook",
+  "badge": "PWA · In-House",
+  "text": "Float, transaction and profit tracker for POS agents. All screens use demo data.",
+  "live": "https://floatbook.jkbglobal.site",
+  "desk": [],
+  "phone": [
+   "/s/floatbook-1",
+   "/s/floatbook-3",
+   "/s/floatbook-2",
+   "/s/floatbook-4",
+   "/s/floatbook-5",
+   "/s/floatbook-6"
+  ]
+ },
+ {
+  "id": "omodelight",
+  "name": "Omodelight Technical",
+  "badge": "Business · Client",
+  "text": "Welding and fabrication company: services and project gallery.",
+  "live": "https://omodelight.com.ng",
+  "desk": [
+   "/s/omo-1",
+   "/s/omo-2",
+   "/s/omo-3",
+   "/s/omo-4"
+  ],
+  "phone": [
+   "/s/omo-5",
+   "/s/omo-6"
+  ]
+ },
+ {
+  "id": "wlbc",
+  "name": "WLBC Bethel",
+  "badge": "Church · Client",
+  "text": "Church website with events, sermons, gallery and a contact and prayer inbox.",
+  "live": "https://wlbcbethelbranch.com.ng",
+  "desk": [
+   "/s/wlbc-1",
+   "/s/wlbc-3",
+   "/s/wlbc-4"
+  ],
+  "phone": [
+   "/s/wlbc-5"
+  ]
+ },
+ {
+  "id": "avyra",
+  "name": "Avyra Beauty Shop",
+  "badge": "Store · Client",
+  "text": "Beauty and self-care store. The pictures here are ad creatives made for the store.",
+  "live": "",
+  "desk": [],
+  "phone": [
+   "assets/creatives/avyra-1.webp",
+   "assets/creatives/avyra-2.webp",
+   "assets/creatives/avyra-3.webp",
+   "assets/creatives/avyra-4.webp",
+   "assets/creatives/avyra-5.webp",
+   "assets/creatives/avyra-6.webp"
+  ]
+ },
+ {
+  "id": "luxe",
+  "name": "JKB Luxe",
+  "badge": "E-Commerce · In-House",
+  "text": "Fragrance and body care under the JKB name. Smell expensive, glow always.",
+  "live": "",
+  "desk": [],
+  "phone": []
+ }
+]
