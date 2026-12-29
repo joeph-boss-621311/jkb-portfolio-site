@@ -48,13 +48,13 @@ css='''/* services deck */
 @supports (animation-timeline: view()){
 @media (prefers-reduced-motion: no-preference){
  .deck{view-timeline:--deck block}
- .dk-in{animation:dkBack linear both;animation-timeline:--deck;animation-range:contain calc(var(--i)*19% + 6%) contain calc(var(--i)*19% + 25%)}
+ .dk-in{animation:dkBack linear both;animation-timeline:--deck;animation-range:contain calc(var(--i)*21% + 8%) contain calc(var(--i)*21% + 23%)}
  .dk:last-child .dk-in{animation:none}
- @keyframes dkBack{to{transform:scale(.9) rotate(-1.6deg);opacity:.45}}
+ @keyframes dkBack{to{transform:scale(.9) rotate(-1.6deg);filter:brightness(.55)}}
  .dk-art{animation:artIn linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
  @keyframes artIn{from{transform:scale(.6) rotate(-8deg);opacity:0}}
- .meter{animation:slideR linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
- .meter i{animation:fillX linear both;animation-timeline:view();animation-range:entry 20% cover 45%}
+ .meter{view-timeline:--m block;animation:slideR linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+ .meter i{animation:fillX linear both;animation-timeline:--m;animation-range:entry 20% cover 40%}
  #process .bp-steps{view-timeline:--route block}
  #process .bp-steps::before{animation:fillY linear both;animation-timeline:--route;animation-range:entry 30% exit 40%}
  #process .bp-step,.js #process .bp-step{opacity:1;transform:none;transition:none;animation:slideR linear both;animation-timeline:view();animation-range:entry 0% entry 85%}

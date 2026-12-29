@@ -1,4 +1,4 @@
-html{overflow-x:visible!important}body{overflow-x:clip!important}
+html,body{overflow-x:clip!important}
 #featured-projects{overflow:clip!important}
 /* quick, light entrances: opacity and transform only */
 .js .fade-up{opacity:0;transform:translateY(18px);transition:opacity .32s ease-out,transform .32s cubic-bezier(.2,.8,.2,1);transition-delay:0s!important;clip-path:none}
