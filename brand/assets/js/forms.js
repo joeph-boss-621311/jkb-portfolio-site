@@ -5,7 +5,7 @@ const book=$('#book'),brief=$('#brief'),q=new URLSearchParams(location.search).g
 const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
 function finish(form,data){
   const bk=data.kind==='booking',d=$('#done');
-  const text=['Ref: '+data.ref,'Name: '+data.name,data.niche&&'About: '+data.niche,bk&&'When: '+data.date+' at '+data.time+' (WAT)',data.features&&'Features: '+data.features,data.details&&'Details: '+data.details].filter(Boolean).join('\n');
+  const text=['Ref: '+data.ref,'Name: '+data.name,data.niche&&'About: '+data.niche,bk&&'When: '+data.date+' at '+data.time+' (UTC+1)',data.features&&'Features: '+data.features,data.details&&'Details: '+data.details].filter(Boolean).join('\n');
   $('h2',d).textContent=bk?'Session requested':'Brief received';
   $('.ref',d).textContent=bk?'We will confirm your time by email or WhatsApp.':'We will reply by email or WhatsApp.';
   $('pre',d).textContent=text;
@@ -32,10 +32,10 @@ async function send(form){
   }catch(e){st.textContent=e.message;btn.disabled=false;if(form===book)pickDay(form.elements.date.value)}
 }
 let pickDay;
-function sum(){const d=book.elements.date.value,t=book.elements.time.value;$('#summary').textContent=t?'You picked '+new Date(d+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+' at '+t+' (WAT).':'Pick a day and time.'}
+function sum(){const d=book.elements.date.value,t=book.elements.time.value;$('#summary').textContent=t?'You picked '+new Date(d+'T12:00:00Z').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})+' at '+t+' (UTC+1).':'Pick a day and time.'}
 if(book){
   const days=$('#days'),times=$('#times'),SLOTS=['10:00','12:00','14:00','16:00','18:00'];
-  $('#tz').textContent='West Africa Time (UTC+1). Your own time is shown beside each slot ('+Intl.DateTimeFormat().resolvedOptions().timeZone+').';
+  $('#tz').textContent='Times are UTC+1. Your own time is shown beside each slot ('+Intl.DateTimeFormat().resolvedOptions().timeZone+').';
   pickDay=async d=>{
     book.elements.date.value=d;book.elements.time.value='';sum();$$('button',days).forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===d));
     times.innerHTML='<span class="hint">Checking free times…</span>';

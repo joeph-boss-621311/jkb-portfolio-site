@@ -1,0 +1,189 @@
+/* JKB black hole. Light paths around a Schwarzschild hole are traced once (in a worker) into a
+   lookup table; after that each frame only paints the moving disk, so phones stay smooth.
+   Units: Schwarzschild radius = 1. No WebGL: the same maths paints a smaller 2D picture. */
+(function () {
+'use strict';
+var box = document.getElementById('hole'); if (!box) return;
+var cv = box.querySelector('canvas');
+var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RIN = 2.35, ROUT = 10.5, HX = 13, HY = 8.125;
+
+function tracer(o) {
+  var W = o.w, H = o.h, A = new Float32Array(W * H * 4), B = new Float32Array(W * H * 4);
+  var D = 34, el = o.el, ce = Math.cos(el), se = Math.sin(el);
+  for (var j = 0; j < H; j++) for (var i = 0; i < W / 2; i++) {
+    var sx = ((i + .5) / W * 2 - 1) * o.hx, sy = ((j + .5) / H * 2 - 1) * o.hy;
+    /* camera above the disk plane, looking at the hole */
+    var px = 0, py = D * se, pz = D * ce;
+    var tx = sx, ty = sy * ce, tz = -sy * se;
+    var vx = tx - px, vy = ty - py, vz = tz - pz, n = Math.hypot(vx, vy, vz); vx /= n; vy /= n; vz /= n;
+    var cx = py * vz - pz * vy, cy = pz * vx - px * vz, cz = px * vy - py * vx, h2 = cx * cx + cy * cy + cz * cz;
+    var hits = 0, k = (j * W + i) * 4, rmin = 1e9, cap = 0;
+    for (var s = 0; s < 420; s++) {
+      var r2 = px * px + py * py + pz * pz, r = Math.sqrt(r2);
+      if (r < rmin) rmin = r;
+      if (r < 1) { cap = 1; break; }
+      if (r > D + 4 && px * vx + py * vy + pz * vz > 0) break;
+      var dt = Math.max(.012, Math.min(1.4, (r - .85) * .09));
+      var f = -1.5 * h2 / (r2 * r2 * r);
+      vx += px * f * dt; vy += py * f * dt; vz += pz * f * dt;
+      var nx = px + vx * dt, ny = py + vy * dt, nz = pz + vz * dt;
+      if (py * ny < 0 && hits < 2) {
+        var u = py / (py - ny), x = px + (nx - px) * u, z = pz + (nz - pz) * u, rr = Math.hypot(x, z);
+        if (rr > o.rin && rr < o.rout) { A[k + hits * 2] = x; A[k + hits * 2 + 1] = z; hits++; }
+      }
+      px = nx; py = ny; pz = nz;
+    }
+    var vn = Math.hypot(vx, vy, vz);
+    B[k] = cap ? 0 : Math.exp(-Math.abs(rmin - 1.52) * 9);   /* photon ring */
+    B[k + 1] = cap; B[k + 2] = vx / vn; B[k + 3] = vy / vn;
+    var m = (j * W + (W - 1 - i)) * 4;                       /* the picture mirrors left to right */
+    A[m] = -A[k]; A[m + 1] = A[k + 1]; A[m + 2] = -A[k + 2]; A[m + 3] = A[k + 3];
+    B[m] = B[k]; B[m + 1] = B[k + 1]; B[m + 2] = -B[k + 2]; B[m + 3] = B[k + 3];
+  }
+  return { A: A, B: B, w: W, h: H };
+}
+function trace(o, done) {
+  try {
+    var src = 'onmessage=function(e){var r=(' + tracer + ')(e.data);postMessage(r,[r.A.buffer,r.B.buffer])}';
+    var w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+    w.onmessage = function (e) { w.terminate(); done(e.data); };
+    w.onerror = function () { w.terminate(); done(tracer(o)); };
+    w.postMessage(o);
+  } catch (e) { setTimeout(function () { done(tracer(o)); }, 50); }
+}
+
+/* tiling noise for the gas streaks */
+var NS = 256, noise = new Uint8Array(NS * NS * 4);
+(function () {
+  var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function layer(cx, cy) { var g = []; for (var i = 0; i < cx * cy; i++) g.push(rnd()); return function (u, v) { var x = u * cx, y = v * cy, x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); var a = g[(y0 % cy) * cx + x0 % cx], b = g[(y0 % cy) * cx + (x0 + 1) % cx], c = g[((y0 + 1) % cy) * cx + x0 % cx], d = g[((y0 + 1) % cy) * cx + (x0 + 1) % cx]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }; }
+  /* u runs round the disk, v outwards: long in u, fine in v gives streaks */
+  var l1 = layer(6, 24), l2 = layer(14, 64), l3 = layer(40, 128), l4 = layer(8, 8);
+  for (var y = 0; y < NS; y++) for (var x = 0; x < NS; x++) {
+    var u = x / NS, v = y / NS, k = (y * NS + x) * 4;
+    noise[k] = 255 * (l1(u, v) * .5 + l2(u, v) * .32 + l3(u, v) * .18); noise[k + 1] = 255 * l4(u, v); noise[k + 2] = 0; noise[k + 3] = 255;
+  }
+})();
+
+var VS = 'attribute vec2 p; varying vec2 v; void main(){v=p*.5+.5; gl_Position=vec4(p,0.,1.);}';
+var FS = [
+'precision highp float; varying vec2 v; uniform sampler2D uA,uB,uN; uniform float uT; uniform vec2 uTexel;',
+'const float RIN=' + RIN.toFixed(2) + ', ROUT=' + ROUT.toFixed(2) + ';',
+'vec4 disk(vec2 q){',
+'  float r=length(q); if(r<RIN||r>ROUT) return vec4(0.);',
+'  float a=atan(q.y,q.x)/6.28318; float w=uT*1.1/pow(r,1.5);',
+'  float s=texture2D(uN,vec2(a*2.+w*.7, r*.16)).r;',
+'  float s2=texture2D(uN,vec2(a*3.+w*1.3+.37, r*.37-uT*.008)).r;',
+'  float gas=smoothstep(.22,.82,s*.62+s2*.48);',
+'  float t=clamp((r-RIN)/(ROUT-RIN),0.,1.);',
+'  vec3 col=mix(vec3(1.,.97,.9),vec3(1.,.74,.34),smoothstep(0.,.22,t));',
+'  col=mix(col,vec3(.86,.40,.10),smoothstep(.2,.55,t)); col=mix(col,vec3(.36,.11,.03),smoothstep(.5,1.,t));',
+'  float beam=pow(1.+.52*(-q.x/r),2.4);',
+'  float I=(1.9/(1.+t*t*7.))*(.28+1.25*gas)*beam;',
+'  float edge=smoothstep(RIN,RIN+.35,r)*smoothstep(ROUT,ROUT-4.5,r);',
+'  return vec4(col*I*edge, clamp(edge*(.35+gas)*(1.25-t),0.,.97));',
+'}',
+'float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}',
+'void main(){',
+'  vec4 A=texture2D(uA,v), B=texture2D(uB,v);',
+'  vec4 d1=disk(A.xy), d2=disk(A.zw);',
+'  vec3 c=d1.rgb; float al=d1.a;',
+'  c+=(1.-al)*d2.rgb; al+=(1.-al)*d2.a;',
+'  float cap=smoothstep(.35,.65,B.g);',
+'  vec2 g=B.ba*46.; vec2 cell=floor(g); float h=hash(cell);',
+'  float star=step(.965,h)*smoothstep(.22,0.,length(fract(g)-.5))*(.6+.4*sin(uT*2.+h*90.));',
+'  vec2 e=abs(v-.5)*2.; float fade=smoothstep(1.,.55,e.x)*smoothstep(1.,.62,e.y);',
+'  c+=(1.-al)*(1.-cap)*(vec3(star)*.9*fade);',
+'  c+=vec3(1.,.82,.52)*B.r*1.15*(1.-al*.6);',
+/* cheap bloom: what the neighbours emit spills over */
+'  vec3 bl=vec3(0.); for(int i=0;i<8;i++){float an=float(i)*.785398; vec2 o=vec2(cos(an),sin(an))*uTexel*(i<4?9.:15.);',
+'    vec4 n=texture2D(uA,v+o); bl+=disk(n.xy).rgb+texture2D(uB,v+o).r*vec3(1.,.8,.5);}',
+'  c+=bl*.075;',
+'  c=vec3(1.)-exp(-c*1.15); c*=mix(1.,fade,1.-cap*(1.-al));',
+'  float alpha=clamp(max(max(c.r,c.g),c.b)*1.3 + max(al,cap)*fade,0.,1.);',
+'  gl_FragColor=vec4(c,alpha);',
+'}'].join('\n');
+
+function startGL(lut) {
+  var gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false, depth: false });
+  if (!gl || !gl.getExtension('OES_texture_float')) return false;
+  var linear = !!gl.getExtension('OES_texture_float_linear');
+  var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return false;
+  function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(x)); return null; } return x; }
+  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS); if (!vs || !fs) return false;
+  var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+  function tex(unit, w, h, type, data, filter, wrap) { gl.activeTexture(gl.TEXTURE0 + unit); var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap); }
+  var f = linear ? gl.LINEAR : gl.NEAREST;
+  tex(0, lut.w, lut.h, gl.FLOAT, lut.A, f, gl.CLAMP_TO_EDGE); tex(1, lut.w, lut.h, gl.FLOAT, lut.B, f, gl.CLAMP_TO_EDGE);
+  tex(2, NS, NS, gl.UNSIGNED_BYTE, noise, gl.LINEAR, gl.REPEAT);
+  gl.uniform1i(gl.getUniformLocation(pr, 'uA'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'uB'), 1); gl.uniform1i(gl.getUniformLocation(pr, 'uN'), 2);
+  gl.uniform2f(gl.getUniformLocation(pr, 'uTexel'), 1 / lut.w, 1 / lut.h);
+  var ut = gl.getUniformLocation(pr, 'uT'), scale = 1, slow = 0;
+  function size() { var d = Math.min(devicePixelRatio || 1, 1.75) * scale; cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); gl.viewport(0, 0, cv.width, cv.height); }
+  size(); addEventListener('resize', size);
+  loop(function (t, dt) {
+    if (dt > .034) slow++; else if (slow) slow--;
+    if (slow > 40 && scale > .55) { scale *= .75; slow = 0; size(); }
+    gl.uniform1f(ut, t); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }, 0);
+  cv.addEventListener('webglcontextlost', function () { box.classList.remove('on'); });
+  return true;
+}
+
+function start2D(lut) {
+  var fresh = cv.cloneNode(); cv.parentNode.replaceChild(fresh, cv); cv = fresh;
+  var w = lut.w, h = lut.h, g = cv.getContext('2d'); cv.width = w; cv.height = h;
+  var img = g.createImageData(w, h), px = img.data, A = lut.A, B = lut.B, out = [0, 0, 0, 0];
+  function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function tx(u, v) { var x = ((u % 1 + 1) % 1) * NS | 0, y = ((v % 1 + 1) % 1) * NS | 0; return noise[(y * NS + x) * 4] / 255; }
+  function disk(x, z, t) {
+    var r = Math.sqrt(x * x + z * z); if (r < RIN || r > ROUT) return null;
+    var a = Math.atan2(z, x) / 6.28318, om = t * 1.1 / Math.pow(r, 1.5), gas = sm(.22, .82, tx(a * 2 + om * .7, r * .16) * .62 + tx(a * 3 + om * 1.3 + .37, r * .37 - t * .008) * .48);
+    var q = (r - RIN) / (ROUT - RIN), a1 = sm(0, .22, q), a2 = sm(.2, .55, q), a3 = sm(.5, 1, q);
+    var cr = 1, cg = .97 + (.74 - .97) * a1, cb = .9 + (.34 - .9) * a1;
+    cr += (.86 - cr) * a2; cg += (.4 - cg) * a2; cb += (.1 - cb) * a2; cr += (.36 - cr) * a3; cg += (.11 - cg) * a3; cb += (.03 - cb) * a3;
+    var edge = sm(RIN, RIN + .35, r) * (1 - sm(ROUT - 4.5, ROUT, r)), I = (1.9 / (1 + q * q * 7)) * (.28 + 1.25 * gas) * Math.pow(1 - .52 * x / r, 2.4) * edge;
+    out[0] = cr * I; out[1] = cg * I; out[2] = cb * I; out[3] = Math.max(0, Math.min(.97, edge * (.35 + gas) * (1.25 - q))); return out;
+  }
+  var t0 = 0;
+  loop(function (t) {
+    if (t - t0 < .12) return; t0 = t;
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var k = ((h - 1 - j) * w + i) * 4, o = (j * w + i) * 4, r = 0, gg = 0, b = 0, al = 0, d;
+      d = disk(A[k], A[k + 1], t); if (d) { r = d[0]; gg = d[1]; b = d[2]; al = d[3]; }
+      d = disk(A[k + 2], A[k + 3], t); if (d) { r += (1 - al) * d[0]; gg += (1 - al) * d[1]; b += (1 - al) * d[2]; al += (1 - al) * d[3]; }
+      var ring = B[k] * 1.15 * (1 - al * .6), cap = B[k + 1];
+      r += ring; gg += ring * .82; b += ring * .52;
+      var ex = Math.abs(i / w - .5) * 2, ey = Math.abs(j / h - .5) * 2, fade = (1 - sm(.55, 1, ex)) * (1 - sm(.62, 1, ey));
+      r = (1 - Math.exp(-r * 1.15)) * fade; gg = (1 - Math.exp(-gg * 1.15)) * fade; b = (1 - Math.exp(-b * 1.15)) * fade;
+      var alpha = Math.min(1, Math.max(r, gg, b) * 1.3 + Math.max(al, cap) * fade), m = alpha > 0 ? 255 / alpha : 0;
+      px[o] = r * m; px[o + 1] = gg * m; px[o + 2] = b * m; px[o + 3] = alpha * 255;
+    }
+    g.putImageData(img, 0, 0);
+  }, .12);
+}
+
+function loop(draw) {
+  var on = false, t0 = performance.now(), prev = t0, first = true;
+  function f(now) {
+    if (!on) return;
+    var dt = (now - prev) / 1000; prev = now;
+    draw((now - t0) / 1000 + 20, dt);
+    if (first) { first = false; box.classList.add('on'); if (still) return; }
+    requestAnimationFrame(f);
+  }
+  new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; prev = performance.now(); requestAnimationFrame(f); } else if (!v) on = false; }).observe(box);
+}
+
+var probe = document.createElement('canvas').getContext('webgl'), gpu = !!(probe && probe.getExtension('OES_texture_float'));
+var big = innerWidth >= 900;
+trace({ w: gpu ? (big ? 960 : 720) : 440, h: gpu ? (big ? 600 : 450) : 275, hx: HX, hy: HY, el: .17, rin: RIN, rout: ROUT }, function (lut) {
+  box.setAttribute('data-gl', gpu ? '1' : '0');
+  if (!gpu || !startGL(lut)) { box.setAttribute('data-gl', '0'); start2D(lut); }
+});
+})();
