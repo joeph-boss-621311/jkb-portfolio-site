@@ -233,7 +233,7 @@ function compile(gl, type, src) {
 // Quality steps: [max drawing scale, rays per pixel near the shadows]. A device that can't keep the
 // page smooth steps down to a lower resolution before the effect gives up.
 const TIERS_DESKTOP = [[1.5, 4], [1.0, 1], [0.7, 1]];
-const TIERS_PHONE = [[1.25, 1], [0.9, 1], [0.65, 1]];
+const TIERS_PHONE = [[1.0, 1], [0.75, 1], [0.55, 1]];
 
 function mountBlackHole(hero) {
   const canvas = document.createElement('canvas');
@@ -338,9 +338,12 @@ function mountBlackHole(hero) {
     });
   }
 
+  let scrolledAt = -1e4;
+  addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });
   function frame(now) {
     raf = 0;
     if (!alive || !running) return;
+    if (!still && frames && small() && (now - scrolledAt < 140 || now - last < 30)) { raf = requestAnimationFrame(frame); return; }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     const k = 70, c = 2 * Math.sqrt(k);

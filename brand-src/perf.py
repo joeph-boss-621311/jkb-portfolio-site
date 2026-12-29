@@ -8,8 +8,15 @@ texts=glob.glob(O+'/*.html')+glob.glob(O+'/assets/js/*.js')+glob.glob(O+'/assets
 s=rd(O+'/index.html')
 s=s.replace('<div class="hs"><div class="hs-stick">','',1)
 s=re.sub(r'<div class="hs-bar"><i class="hs-fill"></i></div></div></div>','<div class="hs-nav"><button type="button" data-dir="-1" aria-label="Previous project">&#8249;</button><button type="button" data-dir="1" aria-label="Next project">&#8250;</button></div>',s,count=1)
-# the WebGL black hole only on mouse devices; phones keep the light 2D one
-s=re.sub(r'<script type="module" src="assets/js/shader-fx.js[^"]*"></script>',"<script>if(matchMedia('(pointer:fine) and (min-width:901px)').matches){var f=document.createElement('script');f.type='module';f.src='assets/js/shader-fx.js';document.body.appendChild(f)}</script>",s)
+# WebGL black hole on every device; phones draw it lighter (30 fps, rests while scrolling)
+p=O+'/assets/js/shader-fx.js'; t=rd(p)
+for x,y in [
+ ("const TIERS_PHONE = [[1.25, 1], [0.9, 1], [0.65, 1]];","const TIERS_PHONE = [[1.0, 1], [0.75, 1], [0.55, 1]];"),
+ ("  function frame(now) {\n    raf = 0;\n    if (!alive || !running) return;\n",
+  "  let scrolledAt = -1e4;\n  addEventListener('scroll', () => { scrolledAt = performance.now(); }, { passive: true });\n  function frame(now) {\n    raf = 0;\n    if (!alive || !running) return;\n    if (!still && frames && small() && (now - scrolledAt < 140 || now - last < 30)) { raf = requestAnimationFrame(frame); return; }\n")]:
+    assert x in t,x
+    t=t.replace(x,y,1)
+wr(p,t)
 wr(O+'/index.html',s)
 # pictures: webp, sized for screens
 alltext=''.join(rd(f) for f in texts)
