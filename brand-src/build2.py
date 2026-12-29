@@ -140,3 +140,17 @@ addEventListener('scroll',function(){if(!wait){wait=true;requestAnimationFrame(r
 })();
 ''')
 shutil.copy('/home/user/v2/forms.js',O+'/assets/js/forms.js')
+s=rd('projects.html')
+def card_end(t,a):
+    d=0
+    for m in re.finditer(r'<div\b|</div>',t[a:]):
+        d+=1 if m.group(0)=='<div' else -1
+        if d==0: return a+m.end()
+for a in reversed([m.start() for m in re.finditer(r'<div class="proj-card(?:-sm)?[ "]',s)]):
+    z=card_end(s,a); c=s[a:z]
+    h=re.search(r'<h3[^>]*>(.*?)</h3>',c,re.S)
+    if h and re.sub(r'<[^>]+>','',h.group(1)).strip() in ('FloatBook','WLBC Bethel','Omodelight Technical'): s=s[:a]+s[z:]
+n=[0]
+def num(m): n[0]+=1; return f'{m.group(1)}{n[0]:02d}<'
+s=re.sub(r'(class="proj(?:-sm)?-number"[^>]*>)\d+<',num,s)
+wr('projects.html',s)
