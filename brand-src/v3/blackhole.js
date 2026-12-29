@@ -72,9 +72,21 @@ var NS = 256, noise = new Uint8Array(NS * NS * 4);
   }
 })();
 
+/* the JKB initials written on the star */
+var MW = 512, MH = 256, mask = new Uint8Array(MW * MH * 4), maskChanged = null;
+function drawMask() {
+  var c = document.createElement('canvas'); c.width = MW; c.height = MH;
+  var g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 205px "Space Grotesk", Arial, sans-serif'; g.fillText('JKB', MW / 2, MH / 2 + 8, MW - 40);
+  var d = g.getImageData(0, 0, MW, MH).data;
+  for (var i = 0; i < MW * MH; i++) { mask[i * 4] = d[i * 4 + 3]; mask[i * 4 + 3] = 255; }
+  if (maskChanged) maskChanged();
+}
+drawMask();
+if (document.fonts) document.fonts.load('700 205px "Space Grotesk"').then(drawMask);
+
 var VS = 'attribute vec2 p; varying vec2 v; void main(){v=p*.5+.5; gl_Position=vec4(p,0.,1.);}';
 var FS = [
-'precision highp float; varying vec2 v; uniform sampler2D uA,uB,uN; uniform float uT,uP; uniform vec2 uTexel; float uRo;',
+'precision highp float; varying vec2 v; uniform sampler2D uA,uB,uN,uM; uniform float uT,uP; uniform vec2 uTexel; float uRo;',
 'const float RIN=' + RIN.toFixed(2) + ', ROUT=' + ROUT.toFixed(2) + ';',
 'vec4 disk(vec2 q){',
 '  float r=length(q); if(r<RIN||r>uRo) return vec4(0.);',
@@ -95,6 +107,7 @@ var FS = [
 /* boiling plasma, sampled from three sides so the sphere has no seam */
 'float surf(vec2 q){return texture2D(uN,q*.55+vec2(uT*.006,-uT*.004)).b*.55+texture2D(uN,q*1.7-vec2(uT*.011,0.)).b*.3+texture2D(uN,q*4.3+vec2(0.,uT*.017)).b*.25;}',
 /* the dying star: c is how far it has been crushed */
+'float mk(vec2 q){vec2 u=vec2(q.x/1.72+.5,.5-q.y/.86); if(u.x<0.||u.x>1.||u.y<0.||u.y>1.) return 0.; return texture2D(uM,u).r;}',
 'vec4 starBody(vec2 w,float c){',
 '  float R=mix(4.9,.45,c); float len=length(w); float d=len/R; float an=atan(w.y,w.x)/6.28318;',
 '  vec3 hot=mix(vec3(1.,.55,.14),vec3(.72,.84,1.),smoothstep(.45,1.,c));',
@@ -106,6 +119,10 @@ var FS = [
 '    float spot=smoothstep(.66,.8,texture2D(uN,m.xy*.42+m.z*.17).g)*(1.-c);',
 '    col=mix(hot*vec3(.62,.34,.2),hot*1.15,smoothstep(0.,.6,gr)); col=mix(col,mix(vec3(1.,.95,.72),vec3(1.),c),smoothstep(.55,1.,gr));',
 '    col*=1.-spot*.45; col*=.42+.72*pow(n.z,.55); col+=hot*pow(1.-n.z,3.)*.8; col*=1.+c*.9;',
+'    float tw=c*c*5.5*(1.-d); vec2 q=w/R; q=vec2(cos(tw)*q.x-sin(tw)*q.y,sin(tw)*q.x+cos(tw)*q.y)/(.66+.34*n.z);',
+'    float L=mk(q); float near=max(max(mk(q+vec2(.028,0.)),mk(q-vec2(.028,0.))),max(mk(q+vec2(0.,.028)),mk(q-vec2(0.,.028))));',
+'    col=mix(col,vec3(.075,.028,.006),L*.95); col+=vec3(1.,.92,.68)*clamp(near-L,0.,1.)*1.25;',
+'    col=mix(col,vec3(1.3),L*smoothstep(.45,.85,c));',
 '    al=smoothstep(1.,.985,d);',
 '  }',
 '  float o=max(d-1.,0.);',
@@ -169,6 +186,9 @@ function startGL(lut) {
   tex(0, lut.w, lut.h, gl.FLOAT, lut.A, f, gl.CLAMP_TO_EDGE); tex(1, lut.w, lut.h, gl.FLOAT, lut.B, f, gl.CLAMP_TO_EDGE);
   tex(2, NS, NS, gl.UNSIGNED_BYTE, noise, gl.LINEAR, gl.REPEAT);
   gl.uniform1i(gl.getUniformLocation(pr, 'uA'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'uB'), 1); gl.uniform1i(gl.getUniformLocation(pr, 'uN'), 2);
+  tex(3, MW, MH, gl.UNSIGNED_BYTE, mask, gl.LINEAR, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(gl.getUniformLocation(pr, 'uM'), 3);
+  maskChanged = function () { gl.activeTexture(gl.TEXTURE0 + 3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MW, MH, 0, gl.RGBA, gl.UNSIGNED_BYTE, mask); };
   gl.uniform2f(gl.getUniformLocation(pr, 'uTexel'), 1 / lut.w, 1 / lut.h);
   var ut = gl.getUniformLocation(pr, 'uT'), up = gl.getUniformLocation(pr, 'uP'), scale = 1, slow = 0;
   function size() { var d = Math.min(devicePixelRatio || 1, 1.75) * scale; cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); gl.viewport(0, 0, cv.width, cv.height); }
@@ -201,6 +221,7 @@ function start2D(lut) {
   function ns(u, v, c) { var x = ((u % 1 + 1) % 1) * NS | 0, y = ((v % 1 + 1) % 1) * NS | 0; return noise[(y * NS + x) * 4 + c] / 255; }
   function surf(a, b, t) { return ns(a * .55 + t * .006, b * .55 - t * .004, 2) * .55 + ns(a * 1.7 - t * .011, b * 1.7, 2) * .3 + ns(a * 4.3, b * 4.3 + t * .017, 2) * .25; }
   function mx(a, b, t) { return a + (b - a) * t; }
+  function mk(x, y) { var u = x / 1.72 + .5, v = .5 - y / .86; return u < 0 || u >= 1 || v < 0 || v >= 1 ? 0 : mask[((v * MH | 0) * MW + (u * MW | 0)) * 4] / 255; }
   loop(function (t, dt) {
     var p = progress(dt);
     if (t - t0 < (p === lastP ? .1 : .03)) return; t0 = t; lastP = p;
@@ -233,6 +254,10 @@ function start2D(lut) {
           sr = mx(mx(hr * .62, hr * 1.15, lo), 1, hi); sg = mx(mx(hg * .34, hg * 1.15, lo), mx(.95, 1, c), hi); sb = mx(mx(hb * .2, hb * 1.15, lo), mx(.72, 1, c), hi);
           var lit = (1 - spot * .45) * (.42 + .72 * Math.pow(nz, .55)), rim = Math.pow(1 - nz, 3) * .8, boost = 1 + c * .9;
           sr = (sr * lit + hr * rim) * boost; sg = (sg * lit + hg * rim) * boost; sb = (sb * lit + hb * rim) * boost; sa = 1;
+          var tw = c * c * 5.5 * (1 - dd), tc = Math.cos(tw), ts = Math.sin(tw), wrap = .66 + .34 * nz, qx = (tc * nx - ts * ny) / wrap, qy = (ts * nx + tc * ny) / wrap;
+          var L = mk(qx, qy), edge = Math.max(0, Math.max(mk(qx + .028, qy), mk(qx - .028, qy), mk(qx, qy + .028), mk(qx, qy - .028)) - L), burn = L * sm(.45, .85, c);
+          sr = mx(sr, .075, L * .95) + edge * 1.25; sg = mx(sg, .028, L * .95) + edge * 1.15; sb = mx(sb, .006, L * .95) + edge * .85;
+          sr = mx(sr, 1.3, burn); sg = mx(sg, 1.3, burn); sb = mx(sb, 1.3, burn);
         }
         var out2 = Math.max(dd - 1, 0);
         if (dd > .985) {
