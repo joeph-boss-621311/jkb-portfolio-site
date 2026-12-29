@@ -154,3 +154,7 @@ n=[0]
 def num(m): n[0]+=1; return f'{m.group(1)}{n[0]:02d}<'
 s=re.sub(r'(class="proj(?:-sm)?-number"[^>]*>)\d+<',num,s)
 wr('projects.html',s)
+s=rd('index.html')
+s=s.replace('<li><a href="#pricing">Pricing</a></li>\n','<li><a href="#pricing">Pricing</a></li>\n          <li><a href="ventures.html">Ventures</a></li>\n',1)
+s=s.replace('<a href="#pricing">Pricing</a>\n    <a href="contact.html">','<a href="#pricing">Pricing</a>\n    <a href="ventures.html">Ventures</a>\n    <a href="start.html">Start a Project</a>\n    <a href="book.html">Book a Session</a>\n    <a href="contact.html">')
+wr('index.html',s)
