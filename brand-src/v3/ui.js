@@ -17,12 +17,13 @@ document.querySelectorAll('[data-stage]').forEach(function(s){io.observe(s)});
     queued=false;var H=innerHeight,W=document.documentElement.clientWidth,pull=0;
     for(var i=0;i<els.length;i++){
       var b=box[i],e=els[i],top=b.y-scrollY,bottom=top+b.h,cy=top+b.h/2;
-      var fall=Math.max(0,Math.min(1,(H*.6-bottom)/(H*.52))),rise=Math.max(0,Math.min(1,(H-top)/(H*.22)));
-      if(fall>0){var k=fall*fall*(3-2*fall),dx=b.x-W/2,dy=cy-H/2,turn=(dx<0?1:-1)*k*k*2.4,cs=Math.cos(turn),sn=Math.sin(turn),left=1-k;
-        var x=(dx*cs-dy*sn)*left,y=(dx*sn+dy*cs)*left,ang=Math.atan2(y,x),sw=Math.sin(Math.PI*Math.min(1,k*1.15));
-        /* spirals in, stretched towards the hole and squeezed across, as tides would pull it */
-        e.style.transform='translate('+(W/2+x-b.x)+'px,'+(H/2+y-cy)+'px) rotate('+ang+'rad) scale('+(left*(1+1.3*sw))+','+(left*(1-.55*sw))+') rotate('+(-ang)+'rad) rotate('+(turn*.6)+'rad)';
-        e.style.opacity=(1-k*k*k*k).toFixed(3);if(bottom>-H*.2)pull=Math.max(pull,Math.sin(Math.min(1,fall)*Math.PI))}
+      var raw=(H*.6-bottom)/(H*.52),fall=Math.max(0,Math.min(1,raw)),rise=Math.max(0,Math.min(1,(H-top)/(H*.22)));
+      if(fall>0){var k=fall*fall*(3-2*fall);
+        /* straight to the middle of the hole, shrinking by the same amount both ways, gone when it arrives */
+        e.style.transform='translate('+((W/2-b.x)*k)+'px,'+((H/2-cy)*k)+'px) scale('+Math.max(0,1-k)+')';
+        e.style.opacity=fall<1?(1-Math.pow(k,8)).toFixed(3):'0';
+        /* the hole stays until the card has gone in, then eases away */
+        if(bottom>-H*.2)pull=Math.max(pull,Math.min(1,fall*4)*Math.max(0,1-Math.max(0,raw-1)/.3))}
       else if(rise<1){e.style.transform='translateY('+((1-rise)*46)+'px) scale('+(.94+.06*rise)+')';e.style.opacity=rise.toFixed(3)}
       else{e.style.transform='';e.style.opacity=''}
     }
