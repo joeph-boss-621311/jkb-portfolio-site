@@ -116,11 +116,20 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .offer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:28px}.offer h3{font-size:24px}.offer small{color:var(--mute)}.offer .eyebrow{margin-bottom:8px}
 .offer>b{font:700 46px 'Space Grotesk';background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}@media(max-width:600px){.offer .btn{width:100%}}
 .next{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding:22px 28px}.next small{color:var(--mute)}.next span{font:600 20px 'Space Grotesk'}
-/* the void the cards fall into */
-.void{position:fixed;left:50%;top:50%;width:min(46vmin,340px);aspect-ratio:1;translate:-50% -50%;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;scale:var(--s,.5)}
-.void::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(246,200,120,.95) 22%,rgba(255,244,220,.9) 30%,rgba(185,122,47,.5) 55%,transparent 72%,rgba(224,168,95,.7) 88%,transparent);
--webkit-mask:radial-gradient(closest-side,transparent 44%,#000 52%,rgba(0,0,0,.35) 76%,transparent 100%);mask:radial-gradient(closest-side,transparent 44%,#000 52%,rgba(0,0,0,.35) 76%,transparent 100%);animation:spin 3.5s linear infinite}
-.void::after{content:"";position:absolute;inset:24%;border-radius:50%;background:#000;box-shadow:0 0 0 1px rgba(255,226,170,.8),0 0 26px 6px rgba(224,168,95,.45)}
+/* the black hole the cards fall into */
+.void{position:fixed;left:50%;top:50%;width:min(150vw,660px);aspect-ratio:1.6;translate:-50% -50%;rotate:-9deg;z-index:-1;pointer-events:none;opacity:0;scale:var(--s,.6)}
+.void canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes spin{to{rotate:360deg}}
 .falls{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.hero-track{height:auto}.hero{position:static;height:auto;min-height:100svh}.cue,.void{display:none}}
+
+/* JKB next to the hero star */
+.jkbm{position:absolute;pointer-events:none;opacity:0;visibility:hidden;z-index:2}
+.jkbm b{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;text-align:center}
+.jkbm-a{left:0;top:0;display:flex;align-items:center;gap:.42em;font-size:24px;line-height:1;white-space:nowrap}
+.jkbm-a b{background:linear-gradient(180deg,#fff0cc,#e3ab55 55%,#b87a2c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jkbm-a::before,.jkbm-a::after{content:'';width:52px;height:1px;margin:0 .5em;background:linear-gradient(90deg,transparent,#d9a14e)}
+.jkbm-a::after{transform:scaleX(-1)}
+.jkbm-b{inset:0}
+.jkbm-b em{position:absolute;border:1px solid rgba(232,178,98,.22);border-radius:50%}
+.jkbm-b b{position:absolute;left:0;top:0;border-radius:50%;color:#fff6e2;text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.8)}
