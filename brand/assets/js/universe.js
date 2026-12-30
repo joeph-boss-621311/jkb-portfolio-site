@@ -91,7 +91,7 @@ var VS = [
 /* orbiting structures: tilted rings of dust with bright planets, around the hole */
 'vec4 hole(vec4 s){',
 '  float n=floor(s.x*4.); float r=2.15+n*.62+(s.y-.5)*.05*(1.+n);',
-'  bool planet=s.w>.9965; float a=s.z*6.2831+uT*.32/(1.+n*.7); if(planet) a=n*2.3+uT*.32/(1.+n*.7);',
+'  bool planet=s.w>.9965; float a=s.z*6.2831+uT*.7/(1.+n*.7); if(planet) a=n*2.3+uT*.7/(1.+n*.7);',
 '  if(planet) r=2.15+n*.62;',
 '  float fm=smoothstep(.6+n*.06,.84+n*.05,uForm); r*=mix(2.7,1.,fm); a+=(1.-fm)*(2.+n);'+
 '  vec3 p=vec3(cos(a)*r,(s.y-.5)*(1.-fm)*2.5,sin(a)*r); p=rotX(p,.33+n*.03); float c=cos(-.2),q=sin(-.2); p=vec3(c*p.x-q*p.y,q*p.x+c*p.y,p.z);',
@@ -163,7 +163,7 @@ function init2D() {
     if (k === 0) {
       var n = Math.floor(x * 4), pl = w > .9965; r = 2.15 + n * .62 + (pl ? 0 : (y - .5) * .05 * (1 + n));
       var fm = Math.max(0, Math.min(1, (formed() - .6 - n * .06) / (.24 - n * .01))); fm = fm * fm * (3 - 2 * fm); r *= mix(2.7, 1, fm);
-      a = (pl ? n * 2.3 : z * TAU) + t * .32 / (1 + n * .7) + (1 - fm) * (2 + n);
+      a = (pl ? n * 2.3 : z * TAU) + t * .7 / (1 + n * .7) + (1 - fm) * (2 + n);
       var X = Math.cos(a) * r, Z0 = Math.sin(a) * r, el = .33 + n * .03, Y = -Math.sin(el) * Z0, Zz = Math.cos(el) * Z0; c = Math.cos(-.2); s = Math.sin(-.2);
       var rx = c * X - s * Y, ry = s * X + c * Y, br = pl ? 2.6 : .22 + .3 * y; if (Math.hypot(rx, ry) < 1.55) br *= .12;
       return [rx, ry + (y - .5) * (1 - fm) * 2.5, Zz, br * fm];
