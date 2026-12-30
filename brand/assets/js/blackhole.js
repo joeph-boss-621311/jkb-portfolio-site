@@ -361,9 +361,9 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
       var dx = x - cx, dy = y - cy, b = Math.max(1, Math.sqrt(dx * dx + dy * dy));
       if (L.k > 0 && b < L.E * 3) {
         var r = b + ((b + Math.sqrt(b * b + 4 * L.E * L.E)) / 2 - b) * L.k, a = Math.atan2(dy, dx), h = L.k * Math.min(1, (10 + 26 * p.z) / b);
-        k2.arc(cx, cy, r, a - h - .02, a + h + .02);
+        k2.globalAlpha = 1 - .75 * Math.min(1, r / (L.E * 2.6)) * L.k; h *= 1 - .5 * Math.min(1, r / (L.E * 3)); k2.arc(cx, cy, r, a - h - .02, a + h + .02);
       } else { k2.moveTo(x, y); k2.lineTo(x, y + tail + 1); }
-      k2.stroke();
+      k2.stroke(); k2.globalAlpha = 1;
     }
   }
   requestAnimationFrame(drift);
