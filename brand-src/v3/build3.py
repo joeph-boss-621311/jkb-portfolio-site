@@ -137,15 +137,12 @@ left=[(os.path.basename(p),m) for p in glob.glob(O+'/*.html')+glob.glob(O+'/asse
 print(left)
 print('built',V)
 
-# the old JKB Instagram account was disabled, so no Instagram link until the new handle is known
+# the old JKB Instagram was disabled; boss's current handle is @itseeyioyo
 import glob as _g
 for _f in _g.glob(O+'/*.html'):
     _s=open(_f).read()
-    _t=re.sub(r'<a\b[^>]*href="https://(?:www\.)?instagram\.com/jkb\.global[^"]*"[^>]*>(?:(?!</a>).)*</a>','',_s,flags=re.S)
-    _t=re.sub(r'"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"\s*,\s*|,\s*"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"','',_t)
+    _t=re.sub(r'instagram\.com/jkb\.global/?','instagram.com/itseeyioyo',_s)
+    _t=re.sub(r'(<a\b[^>]*instagram\.com/itseeyioyo[^>]*>)@jkb\.global(</a>)',r'\1@itseeyioyo\2',_t)
+    if _f.endswith('contact.html'):
+        _t=re.sub(r'(<a\b[^>]*href="https://wa\.me/2349159234190"[^>]*>)\+234[\d ]+(</a>)',r'\1Chat on WhatsApp\2',_t)
     if _t!=_s: open(_f,'w').write(_t)
-_c=O+'/contact.html'; _s=open(_c).read()
-_s=re.sub(r'\n[ \t]*<div class="ci-item">(?=[^\n]*>Instagram<)[^\n]*','',_s)
-_s=_s.replace('WhatsApp or Instagram','WhatsApp')
-_s=re.sub(r'(<a\b[^>]*href="https://wa\.me/2349159234190"[^>]*>)\+234[\d ]+(</a>)',r'\1Chat on WhatsApp\2',_s)
-open(_c,'w').write(_s)
