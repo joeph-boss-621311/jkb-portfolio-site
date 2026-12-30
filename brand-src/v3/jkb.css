@@ -55,7 +55,7 @@ h1{font-size:clamp(40px,6.2vw,80px);margin:22px 0 18px;text-shadow:0 2px 30px rg
  .hero .row{display:grid;grid-template-columns:1fr}.hero .lead{margin-bottom:22px}
 }
 /* services */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px;perspective:1100px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
 .card{padding:28px 26px;overflow:hidden}
 .card::after{content:"";position:absolute;width:180px;height:180px;right:-80px;top:-80px;border-radius:50%;border:1px solid rgba(224,168,95,.35);box-shadow:0 0 0 24px rgba(224,168,95,.05),0 0 0 52px rgba(224,168,95,.03)}
 .card small{font:500 11px 'JetBrains Mono';color:var(--gold);letter-spacing:.2em}
@@ -117,7 +117,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .offer>b{font:700 46px 'Space Grotesk';background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}@media(max-width:600px){.offer .btn{width:100%}}
 .next{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding:22px 28px}.next small{color:var(--mute)}.next span{font:600 20px 'Space Grotesk'}
 /* the hole the cards fall into */
-.void{position:fixed;left:50%;top:50%;width:min(46vmin,340px);aspect-ratio:1;translate:-50% -50%;z-index:-1;pointer-events:none;opacity:0;scale:var(--s,.5)}
+.void{position:fixed;left:50%;top:50%;width:min(46vmin,340px);aspect-ratio:1;translate:-50% -50%;z-index:4;pointer-events:none;opacity:0;scale:var(--s,.5)}
 .void canvas{position:absolute;left:-60%;top:-60%;width:220%;height:220%}
 @keyframes spin{to{rotate:360deg}}
 .falls{will-change:transform,opacity}
@@ -135,3 +135,4 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .jkbm-b b{position:absolute;left:0;top:0;border-radius:50%;color:#fff6e2;text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.8)}
 
 .sky{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-2;pointer-events:none}
+.falls{position:relative}

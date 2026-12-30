@@ -21,11 +21,11 @@ document.querySelectorAll('[data-stage]').forEach(function(s){io.observe(s)});
       if(fall>0){var k=fall*fall*(3-2*fall);
         /* straight to the middle of the hole, shrinking by the same amount both ways, gone when it arrives */
         e.style.transform='translate('+((W/2-b.x)*k)+'px,'+((H/2-cy)*k)+'px) scale('+Math.max(0,1-k)+')';
-        e.style.opacity=fall<1?(1-Math.pow(k,8)).toFixed(3):'0';
+        e.style.opacity=fall<1?(1-Math.pow(k,8)).toFixed(3):'0';e.style.zIndex=5; /* above the hole, so it is seen going into the middle */
         /* the hole stays until the card has gone in, then eases away */
         if(bottom>-H*.2)pull=Math.max(pull,Math.min(1,fall*4)*Math.max(0,1-Math.max(0,raw-1)/.3))}
-      else if(rise<1){e.style.transform='translateY('+((1-rise)*46)+'px) scale('+(.94+.06*rise)+')';e.style.opacity=rise.toFixed(3)}
-      else{e.style.transform='';e.style.opacity=''}
+      else if(rise<1){e.style.zIndex='';e.style.transform='translateY('+((1-rise)*46)+'px) scale('+(.94+.06*rise)+')';e.style.opacity=rise.toFixed(3)}
+      else{e.style.zIndex='';e.style.transform='';e.style.opacity=''}
     }
     if(hole){hole.style.opacity=Math.min(1,pull*2).toFixed(3);hole.style.setProperty('--s',(.5+pull*.55).toFixed(3));window.__lens={k:Math.min(1,pull*2),E:hole.clientWidth*(.5+pull*.55)*.26*2.3}}
   }
