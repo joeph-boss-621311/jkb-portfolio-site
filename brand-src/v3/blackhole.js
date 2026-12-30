@@ -317,38 +317,50 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
   if (!gpu || !startGL(lut)) { box.setAttribute('data-gl', '0'); start2D(lut); }
 });
 
-/* the hole that swallows the cards: the simple spinning ring, with a gently restless edge */
+/* the hole that swallows the cards: a perfectly round shadow and ring; the stars behind it are bent by its gravity */
 (function () {
   if (!sink || still) return;
   var cv2 = document.createElement('canvas'); sink.appendChild(cv2);
-  var g = cv2.getContext('2d'), last = 0;
-  function edge(c, r, t, amp) {
-    g.beginPath();
-    for (var i = 0; i <= 120; i++) {
-      var a = i / 120 * 6.283185, k = 1 + amp * (.5 * Math.sin(3 * a + t * 1.3) + .32 * Math.sin(5 * a - t * 2.1) + .18 * Math.sin(11 * a + t * 3.2));
-      g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * r * k, c + Math.sin(a) * r * k);
+  var g = cv2.getContext('2d'), last = 0, stars = [];
+  for (var n = 0; n < 170; n++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, s: .35 + Math.random() * Math.random() * 1.6, v: .6 + Math.random() * .8 });
+  function circle(c, r) { g.beginPath(); g.arc(c, c, r, 0, 6.283185); }
+  function lensed(c, hole, dt) {
+    var E = hole * 1.3, half = c;                 /* E: the Einstein radius */
+    g.lineCap = 'round';
+    for (var i = 0; i < stars.length; i++) {
+      var p = stars[i];
+      p.x += dt * .045 * p.v; p.y += dt * .012 * p.v; if (p.x > 1) p.x -= 2; if (p.y > 1) p.y -= 2;
+      var bx = p.x * half, by = p.y * half, b = Math.max(2, Math.sqrt(bx * bx + by * by)), phi = Math.atan2(by, bx);
+      var root = Math.sqrt(b * b + 4 * E * E), outer = (b + root) / 2, inner = (root - b) / 2;
+      var arc = Math.min(1.1, p.s * half * .011 / b), edge = 1 - Math.max(0, Math.min(1, (outer / half - .6) / .38));
+      if (edge <= 0) continue;
+      var near = Math.min(1, E / b);
+      g.strokeStyle = 'rgba(255,' + (232 - near * 30 | 0) + ',' + (205 - near * 70 | 0) + ',' + (edge * (.55 + near * .45)).toFixed(3) + ')';
+      g.lineWidth = p.s * half / 260;
+      g.beginPath(); g.arc(c, c, outer, phi - arc, phi + arc); g.stroke();
+      if (inner > hole * 1.03) { g.globalAlpha = .7 * edge; g.beginPath(); g.arc(c, c, inner, phi + Math.PI - arc, phi + Math.PI + arc); g.stroke(); g.globalAlpha = 1; }
     }
-    g.closePath();
   }
   function f(now) {
     requestAnimationFrame(f);
     if (!(+sink.style.opacity > .01) || now - last < 30) return;
-    last = now;
-    var size = Math.round(sink.clientWidth * Math.min(devicePixelRatio || 1, 1.5)); if (!size) return;
-    if (cv2.width !== size) cv2.width = cv2.height = size;
-    var t = now / 1000, c = size / 2, spin = -Math.PI / 2 + t * 6.283185 / 3.5, ring;
-    g.clearRect(0, 0, size, size);
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    var full = Math.round(sink.clientWidth * 2.2 * Math.min(devicePixelRatio || 1, 1.5)); if (!full) return;
+    if (cv2.width !== full) cv2.width = cv2.height = full;
+    var t = now / 1000, c = full / 2, R = full / 4.4, hole = R * .52, spin = -Math.PI / 2 + t * 6.283185 / 3.5, ring;
+    g.clearRect(0, 0, full, full);
+    /* the ring, masked soft at both rims */
     if (g.createConicGradient) {
       ring = g.createConicGradient(spin, c, c);
       [[0, '246,200,120,0'], [.22, '246,200,120,.95'], [.3, '255,244,220,.9'], [.55, '185,122,47,.5'], [.72, '185,122,47,0'], [.88, '224,168,95,.7'], [1, '224,168,95,0']].forEach(function (x) { ring.addColorStop(x[0], 'rgba(' + x[1] + ')'); });
     } else ring = 'rgba(224,168,95,.6)';
-    g.fillStyle = ring; edge(c, c * .94, t * .8, .06); g.fill(); g.fill();
-    var m = g.createRadialGradient(c, c, 0, c, c, c);
-    m.addColorStop(.44, 'rgba(0,0,0,0)'); m.addColorStop(.52, '#000'); m.addColorStop(.74, 'rgba(0,0,0,.4)'); m.addColorStop(.98, 'rgba(0,0,0,0)');
-    g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, size, size); g.globalCompositeOperation = 'source-over';
-    edge(c, c * .52, t, .032);
-    g.fillStyle = '#000'; g.shadowColor = 'rgba(224,168,95,.75)'; g.shadowBlur = size * .07; g.fill(); g.shadowBlur = 0;
-    g.strokeStyle = 'rgba(255,226,170,.85)'; g.lineWidth = Math.max(1, size / 300); g.stroke();
+    g.fillStyle = ring; circle(c, R); g.fill(); g.fill();
+    var m = g.createRadialGradient(c, c, 0, c, c, R);
+    m.addColorStop(.44, 'rgba(0,0,0,0)'); m.addColorStop(.52, '#000'); m.addColorStop(.76, 'rgba(0,0,0,.4)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, full, full); g.globalCompositeOperation = 'source-over';
+    lensed(c, hole, dt);
+    circle(c, hole); g.fillStyle = '#000'; g.shadowColor = 'rgba(224,168,95,.75)'; g.shadowBlur = R * .14; g.fill(); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,226,170,.85)'; g.lineWidth = Math.max(1, R / 150); g.stroke();
   }
   requestAnimationFrame(f);
 })();
