@@ -322,17 +322,17 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
   if (!sink || still) return;
   var cv2 = document.createElement('canvas'); sink.appendChild(cv2);
   var g = cv2.getContext('2d'), last = 0, stars = [];
-  for (var n = 0; n < 230; n++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, s: .35 + Math.random() * Math.random() * 1.6, v: .6 + Math.random() * .8 });
+  for (var n = 0; n < 260; n++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, s: .35 + Math.random() * Math.random() * 1.6, v: .6 + Math.random() * .8 });
   function circle(c, r) { g.beginPath(); g.arc(c, c, r, 0, 6.283185); }
   function lensed(c, hole, dt) {
-    var E = hole * 1.3, half = c;                 /* E: the Einstein radius */
+    var E = hole * 1.9, half = c;                 /* E: the Einstein radius */
     g.lineCap = 'round';
     for (var i = 0; i < stars.length; i++) {
       var p = stars[i];
       p.x += dt * .045 * p.v; p.y += dt * .012 * p.v; if (p.x > 1) p.x -= 2; if (p.y > 1) p.y -= 2;
       var bx = p.x * half, by = p.y * half, b = Math.max(2, Math.sqrt(bx * bx + by * by)), phi = Math.atan2(by, bx);
       var root = Math.sqrt(b * b + 4 * E * E), outer = (b + root) / 2, inner = (root - b) / 2;
-      var arc = Math.min(1.25, p.s * half * .03 / b), edge = 1 - Math.max(0, Math.min(1, (outer / half - .6) / .38));
+      var arc = Math.min(1.5, p.s * half * .05 / b), edge = 1 - Math.max(0, Math.min(1, (outer / half - .6) / .38));
       if (edge <= 0) continue;
       var near = Math.min(1, E / b);
       g.strokeStyle = 'rgba(255,' + (232 - near * 30 | 0) + ',' + (205 - near * 70 | 0) + ',' + (edge * (.55 + near * .45)).toFixed(3) + ')';
@@ -341,6 +341,32 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
       if (inner > hole * 1.03) { g.globalAlpha = .7 * edge; g.beginPath(); g.arc(c, c, inner, phi + Math.PI - arc, phi + Math.PI + arc); g.stroke(); g.globalAlpha = 1; }
     }
   }
+  /* the far background: stars in three depths that travel with your scroll and stretch when you move fast */
+  var sky = document.createElement('canvas'), k2 = sky.getContext('2d'), deep = [], sp = scrollY, vel = 0, then = 0;
+  sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); document.body.insertBefore(sky, document.body.firstChild);
+  for (var m = 0; m < 190; m++) deep.push({ x: Math.random(), y: Math.random(), z: [.22, .5, 1][m % 3] * (.8 + Math.random() * .4) });
+  function drift(now) {
+    requestAnimationFrame(drift);
+    if (now - then < 30 || document.hidden) return; then = now;
+    var W = sky.clientWidth, H = sky.clientHeight, d = Math.min(devicePixelRatio || 1, 1.5);
+    if (sky.width !== Math.round(W * d)) { sky.width = Math.round(W * d); sky.height = Math.round(H * d); }
+    vel += (scrollY - sp - vel) * .25; sp = scrollY;
+    k2.setTransform(d, 0, 0, d, 0, 0); k2.clearRect(0, 0, W, H); k2.lineCap = 'round';
+    var L = window.__lens || { k: 0, E: 1 }, cx = W / 2, cy = innerHeight / 2;
+    for (var i = 0; i < deep.length; i++) {
+      var p = deep[i], x = p.x * W, y = (((p.y * H - scrollY * p.z * .55 - now * .006 * p.z) % H) + H) % H;
+      var tail = Math.max(-150, Math.min(150, vel * p.z * 2.6));
+      k2.strokeStyle = 'rgba(' + (p.z > .7 ? '255,226,176' : p.z > .35 ? '214,222,255' : '170,160,230') + ',' + Math.min(.85, .25 + p.z * .5) + ')';
+      k2.lineWidth = .6 + p.z * 1.5; k2.beginPath();
+      var dx = x - cx, dy = y - cy, b = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+      if (L.k > 0 && b < L.E * 3) {
+        var r = b + ((b + Math.sqrt(b * b + 4 * L.E * L.E)) / 2 - b) * L.k, a = Math.atan2(dy, dx), h = L.k * Math.min(1, (10 + 26 * p.z) / b);
+        k2.arc(cx, cy, r, a - h - .02, a + h + .02);
+      } else { k2.moveTo(x, y); k2.lineTo(x, y + tail + 1); }
+      k2.stroke();
+    }
+  }
+  requestAnimationFrame(drift);
   function f(now) {
     requestAnimationFrame(f);
     if (!(+sink.style.opacity > .01) || now - last < 30) return;

@@ -84,7 +84,7 @@ function size() {
 
 var VS = [
 'attribute vec4 aS; attribute vec3 aG; attribute vec3 aH; attribute vec3 aM;',
-'uniform float uT, uStage, uUnit, uDpr, uA, uSize, uForm; uniform vec2 uRes, uC, uTilt; uniform vec3 uTint;',
+'uniform float uT, uStage, uUnit, uDpr, uA, uSize, uForm; uniform vec2 uRes, uC, uTilt; uniform vec3 uTint; uniform float uLens, uE;',
 'varying vec3 vCol;',
 'vec3 rotY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);}',
 'vec3 rotX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}',
@@ -121,6 +121,10 @@ var VS = [
 '  gl_PointSize=clamp((1.1+aS.z*aS.z*2.3)*persp*uDpr*uSize,1.,9.*uDpr);',
 '  vec3 hot=vec3(1.,.95,.84); vec3 col=mix(uTint,hot,clamp(p.w-.95,0.,.8));',
 '  vCol=col*p.w*uA*(.42+aS.y*.5);',
+/* the card hole bends this field too: light is pushed out to a bright ring and dragged round */
+'  if(uLens>0.001){ vec2 d=gl_Position.xy*uRes*.5; float b=max(length(d),1.); float o=.5*(b+sqrt(b*b+4.*uE*uE)); float tw=uLens*1.1*exp(-b/(uE*1.3));',
+'    vec2 n=d/b; n=vec2(cos(tw)*n.x-sin(tw)*n.y,sin(tw)*n.x+cos(tw)*n.y); float r=mix(b,o,uLens); gl_Position.xy=n*r/(uRes*.5);',
+'    float near=exp(-abs(r-uE*1.08)/(uE*.22))*uLens; vCol*=1.+near*2.2; gl_PointSize*=1.+near*.9; }',
 '}'].join('\n').replace('vec4 shape(float k){', 'float scrollz(){return uStage*9.;}\nvec4 shape(float k){');
 var FS = 'precision mediump float; varying vec3 vCol; void main(){vec2 d=gl_PointCoord-.5; float a=smoothstep(.25,0.,dot(d,d)); gl_FragColor=vec4(vCol*a,a);}';
 
@@ -138,7 +142,7 @@ function initGL() {
   gl.useProgram(pr);
   function attr(name, data, n) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); var l = gl.getAttribLocation(pr, name); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return b; }
   attr('aS', seed, 4); attr('aG', gal, 3); attr('aH', hel, 3); var mb = attr('aM', mark, 3);
-  var U = {}; ['uT', 'uStage', 'uUnit', 'uDpr', 'uA', 'uSize', 'uForm', 'uRes', 'uC', 'uTilt', 'uTint'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+  var U = {}; ['uT', 'uStage', 'uUnit', 'uDpr', 'uA', 'uSize', 'uForm', 'uRes', 'uC', 'uTilt', 'uTint', 'uLens', 'uE'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   if (document.fonts) document.fonts.load('700 170px "Space Grotesk"').then(function () { fillMark(); gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferData(gl.ARRAY_BUFFER, mark, gl.STATIC_DRAW); });
   var count = N, slow = 0;
@@ -150,6 +154,7 @@ function initGL() {
     gl.uniform1f(U.uT, t); gl.uniform1f(U.uStage, stage); gl.uniform1f(U.uUnit, p.u); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uA, p.a); gl.uniform1f(U.uForm, formed()); gl.uniform1f(U.uSize, phone ? .95 : 1.1); gl.uniform2f(U.uRes, cv.width, cv.height);
     gl.uniform2f(U.uC, p.x, p.y); gl.uniform2f(U.uTilt, tilt[0], tilt[1]); gl.uniform3f(U.uTint, p.c[0], p.c[1], p.c[2]);
+    var L = window.__lens || { k: 0, E: 1 }; gl.uniform1f(U.uLens, L.k); gl.uniform1f(U.uE, Math.max(1, L.E * dpr));
     gl.drawArrays(gl.POINTS, 0, count);
   };
 }
@@ -188,7 +193,9 @@ function init2D() {
       var pr = 5 / Math.max(.6, 5 - a[2]), al = Math.min(1, a[3] * p.a * (.42 + seed[i * 4 + 1] * .5)), sz = (.9 + seed[i * 4 + 2] * 1.5) * pr;
       var hot = Math.max(0, Math.min(.8, a[3] - .95));
       g.fillStyle = 'rgba(' + Math.round(mix(p.c[0], 1, hot) * 255) + ',' + Math.round(mix(p.c[1], .95, hot) * 255) + ',' + Math.round(mix(p.c[2], .84, hot) * 255) + ',' + al.toFixed(2) + ')';
-      g.fillRect(cx + a[0] * u * pr, cy - a[1] * u * pr, sz, sz);
+      var X = cx + a[0] * u * pr, Y = cy - a[1] * u * pr, L = window.__lens;
+      if (L && L.k > 0) { var dx = X - W / 2, dy = Y - H / 2, bb = Math.max(1, Math.hypot(dx, dy)), rr = mix(bb, (bb + Math.sqrt(bb * bb + 4 * L.E * L.E)) / 2, L.k), an = Math.atan2(dy, dx) - L.k * 1.1 * Math.exp(-bb / (L.E * 1.3)); X = W / 2 + Math.cos(an) * rr; Y = H / 2 + Math.sin(an) * rr; }
+      g.fillRect(X, Y, sz, sz);
     }
   };
 }

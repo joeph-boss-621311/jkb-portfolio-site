@@ -26,7 +26,7 @@ document.querySelectorAll('[data-stage]').forEach(function(s){io.observe(s)});
       else if(rise<1){e.style.transform='translateY('+((1-rise)*46)+'px) scale('+(.94+.06*rise)+')';e.style.opacity=rise.toFixed(3)}
       else{e.style.transform='';e.style.opacity=''}
     }
-    if(hole){hole.style.opacity=Math.min(1,pull*2).toFixed(3);hole.style.setProperty('--s',(.5+pull*.55).toFixed(3))}
+    if(hole){hole.style.opacity=Math.min(1,pull*2).toFixed(3);hole.style.setProperty('--s',(.5+pull*.55).toFixed(3));window.__lens={k:Math.min(1,pull*2),E:hole.clientWidth*(.5+pull*.55)*.26*2.3}}
   }
   function ask(){if(!queued){queued=true;requestAnimationFrame(paint)}}
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',measure);addEventListener('load',measure);

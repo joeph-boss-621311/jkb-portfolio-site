@@ -133,3 +133,5 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .jkbm-b{inset:0}
 .jkbm-b em{position:absolute;border:1px solid rgba(232,178,98,.22);border-radius:50%}
 .jkbm-b b{position:absolute;left:0;top:0;border-radius:50%;color:#fff6e2;text-shadow:0 1px 4px #000,0 0 6px rgba(0,0,0,.8)}
+
+.sky{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-2;pointer-events:none}
