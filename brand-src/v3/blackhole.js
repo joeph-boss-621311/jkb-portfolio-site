@@ -322,7 +322,7 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
   if (!sink || still) return;
   var cv2 = document.createElement('canvas'); sink.appendChild(cv2);
   var g = cv2.getContext('2d'), last = 0, stars = [];
-  for (var n = 0; n < 170; n++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, s: .35 + Math.random() * Math.random() * 1.6, v: .6 + Math.random() * .8 });
+  for (var n = 0; n < 230; n++) stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, s: .35 + Math.random() * Math.random() * 1.6, v: .6 + Math.random() * .8 });
   function circle(c, r) { g.beginPath(); g.arc(c, c, r, 0, 6.283185); }
   function lensed(c, hole, dt) {
     var E = hole * 1.3, half = c;                 /* E: the Einstein radius */
@@ -332,11 +332,11 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
       p.x += dt * .045 * p.v; p.y += dt * .012 * p.v; if (p.x > 1) p.x -= 2; if (p.y > 1) p.y -= 2;
       var bx = p.x * half, by = p.y * half, b = Math.max(2, Math.sqrt(bx * bx + by * by)), phi = Math.atan2(by, bx);
       var root = Math.sqrt(b * b + 4 * E * E), outer = (b + root) / 2, inner = (root - b) / 2;
-      var arc = Math.min(1.1, p.s * half * .011 / b), edge = 1 - Math.max(0, Math.min(1, (outer / half - .6) / .38));
+      var arc = Math.min(1.25, p.s * half * .03 / b), edge = 1 - Math.max(0, Math.min(1, (outer / half - .6) / .38));
       if (edge <= 0) continue;
       var near = Math.min(1, E / b);
       g.strokeStyle = 'rgba(255,' + (232 - near * 30 | 0) + ',' + (205 - near * 70 | 0) + ',' + (edge * (.55 + near * .45)).toFixed(3) + ')';
-      g.lineWidth = p.s * half / 260;
+      g.lineWidth = p.s * half / 170;
       g.beginPath(); g.arc(c, c, outer, phi - arc, phi + arc); g.stroke();
       if (inner > hole * 1.03) { g.globalAlpha = .7 * edge; g.beginPath(); g.arc(c, c, inner, phi + Math.PI - arc, phi + Math.PI + arc); g.stroke(); g.globalAlpha = 1; }
     }
