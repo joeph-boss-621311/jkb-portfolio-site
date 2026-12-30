@@ -342,11 +342,11 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
       ring = g.createConicGradient(spin, c, c);
       [[0, '246,200,120,0'], [.22, '246,200,120,.95'], [.3, '255,244,220,.9'], [.55, '185,122,47,.5'], [.72, '185,122,47,0'], [.88, '224,168,95,.7'], [1, '224,168,95,0']].forEach(function (x) { ring.addColorStop(x[0], 'rgba(' + x[1] + ')'); });
     } else ring = 'rgba(224,168,95,.6)';
-    g.fillStyle = ring; edge(c, c * .9, t * .8, .09); g.fill();
+    g.fillStyle = ring; edge(c, c * .94, t * .8, .06); g.fill(); g.fill();
     var m = g.createRadialGradient(c, c, 0, c, c, c);
     m.addColorStop(.44, 'rgba(0,0,0,0)'); m.addColorStop(.52, '#000'); m.addColorStop(.74, 'rgba(0,0,0,.4)'); m.addColorStop(.98, 'rgba(0,0,0,0)');
     g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, size, size); g.globalCompositeOperation = 'source-over';
-    edge(c, c * .52, t, .055);
+    edge(c, c * .52, t, .032);
     g.fillStyle = '#000'; g.shadowColor = 'rgba(224,168,95,.75)'; g.shadowBlur = size * .07; g.fill(); g.shadowBlur = 0;
     g.strokeStyle = 'rgba(255,226,170,.85)'; g.lineWidth = Math.max(1, size / 300); g.stroke();
   }
