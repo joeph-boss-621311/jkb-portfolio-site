@@ -136,3 +136,11 @@ for p in glob.glob(O+'/*.html')+[O+'/assets/js/forms.js']:
 left=[(os.path.basename(p),m) for p in glob.glob(O+'/*.html')+glob.glob(O+'/assets/js/*.js') for m in re.findall(r'[^>"\n]{0,30}(?:Nigeri|₦|\bWAT\b|West Africa)[^<"\n]{0,30}',open(p,encoding='utf-8').read())]
 print(left)
 print('built',V)
+
+# the old JKB Instagram account was disabled, so no Instagram link until the new handle is known
+import glob as _g
+for _f in _g.glob(O+'/*.html'):
+    _s=open(_f).read()
+    _t=re.sub(r'<a\b[^>]*href="https://(?:www\.)?instagram\.com/jkb\.global[^"]*"[^>]*>(?:(?!</a>).)*</a>','',_s,flags=re.S)
+    _t=re.sub(r'"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"\s*,\s*|,\s*"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"','',_t)
+    if _t!=_s: open(_f,'w').write(_t)
