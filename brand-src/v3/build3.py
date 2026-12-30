@@ -144,3 +144,8 @@ for _f in _g.glob(O+'/*.html'):
     _t=re.sub(r'<a\b[^>]*href="https://(?:www\.)?instagram\.com/jkb\.global[^"]*"[^>]*>(?:(?!</a>).)*</a>','',_s,flags=re.S)
     _t=re.sub(r'"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"\s*,\s*|,\s*"https://(?:www\.)?instagram\.com/jkb\.global[^"]*"','',_t)
     if _t!=_s: open(_f,'w').write(_t)
+_c=O+'/contact.html'; _s=open(_c).read()
+_s=re.sub(r'\n[ \t]*<div class="ci-item">(?=[^\n]*>Instagram<)[^\n]*','',_s)
+_s=_s.replace('WhatsApp or Instagram','WhatsApp')
+_s=re.sub(r'(<a\b[^>]*href="https://wa\.me/2349159234190"[^>]*>)\+234[\d ]+(</a>)',r'\1Chat on WhatsApp\2',_s)
+open(_c,'w').write(_s)
