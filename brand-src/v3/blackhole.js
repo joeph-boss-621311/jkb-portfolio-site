@@ -317,60 +317,38 @@ if (box) trace({ w: gpu ? (big ? 960 : 720)  : 360, h: gpu ? (big ? 600 : 450) :
   if (!gpu || !startGL(lut)) { box.setAttribute('data-gl', '0'); start2D(lut); }
 });
 
-/* the hole that swallows the cards: the same traced light, painted small, with matter spiralling in */
+/* the hole that swallows the cards: the simple spinning ring, with a gently restless edge */
 (function () {
   if (!sink || still) return;
-  var W = 232, H = 145, lut = null, asked = false;
-  var disc = document.createElement('canvas'), dust = document.createElement('canvas'); disc.width = W; disc.height = H;
-  sink.appendChild(disc); sink.appendChild(dust);
-  var g = disc.getContext('2d'), d2 = dust.getContext('2d'), img = g.createImageData(W, H), px = img.data, parts = [], prev = 0, acc = 0;
-  for (var n = 0; n < 150; n++) parts.push({ r: 3 + Math.random() * 9.5, a: Math.random() * 6.283, w: .4 + Math.random() });
-  function sm(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-  function tx(u, v, c) { var x = ((u % 1 + 1) % 1) * NS | 0, y = ((v % 1 + 1) % 1) * NS | 0; return noise[(y * NS + x) * 4 + c] / 255; }
-  function gasAt(a, r) { return sm(.24, .82, tx(a * 2, r * .16, 0) * .55 + tx(a * 3 + .37, r * .37, 0) * .4 + tx(a * 7 + .71, r * .83, 0) * .2) + sm(.6, .86, tx(a * 2 + .19, r * .21, 2)); }
-  var out = [0, 0, 0, 0];
-  function disk(x, z, t) {
-    var r = Math.sqrt(x * x + z * z); if (r < RIN || r > ROUT) return false;
-    var a = Math.atan2(z, x) / 6.28318, k = 2.6 / Math.pow(r, 1.5), t1 = t % 7, t2 = (t + 3.5) % 7, m = Math.abs(t1 - 3.5) / 3.5;
-    var gas = gasAt(a + k * t1 * 1.6, r) * (1 - m) + gasAt(a + .43 + k * t2 * 1.6, r + .71) * m;
-    var q = (r - RIN) / (ROUT - RIN), hot = 1 - sm(0, .3, q), edge = sm(RIN, RIN + .35, r) * (1 - sm(ROUT - 4.5, ROUT, r)), I = (1.7 / (1 + q * q * 7)) * (.07 + 1.6 * gas * gas) * Math.pow(1 - .52 * x / r, 2.4) * edge;
-    out[0] = I; out[1] = I * (.66 + .3 * hot - .3 * q); out[2] = I * (.26 + .6 * hot - .2 * q); out[3] = Math.min(.97, edge * (.35 + gas) * (1.25 - q)); return true;
-  }
-  function paint(t) {
-    var A = lut.A, B = lut.B;
-    for (var i = 0; i < W * H; i++) {
-      var k = i * 4, r = 0, gg = 0, b = 0, al = 0;
-      if (disk(A[k], A[k + 1], t)) { r = out[0]; gg = out[1]; b = out[2]; al = out[3]; }
-      if (disk(A[k + 2], A[k + 3], t)) { r += (1 - al) * out[0]; gg += (1 - al) * out[1]; b += (1 - al) * out[2]; al += (1 - al) * out[3]; }
-      var ring = B[k] * 1.2 * (1 - al * .6), x = i % W, y = i / W | 0;
-      var fade = (1 - sm(.55, 1, Math.abs((x + .5) / W - .5) * 2)) * (1 - sm(.6, 1, Math.abs((y + .5) / H - .5) * 2));
-      r = (1 - Math.exp(-(r + ring) * 1.2)) * fade; gg = (1 - Math.exp(-(gg + ring * .82) * 1.2)) * fade; b = (1 - Math.exp(-(b + ring * .52) * 1.2)) * fade;
-      var a = Math.min(1, Math.max(r, gg, b) * 1.25 + Math.max(al * .6, B[k + 1]) * fade), m = a > 0 ? 255 / a : 0;
-      px[k] = r * m; px[k + 1] = gg * m; px[k + 2] = b * m; px[k + 3] = a * 255;
+  var cv2 = document.createElement('canvas'); sink.appendChild(cv2);
+  var g = cv2.getContext('2d'), last = 0;
+  function edge(c, r, t, amp) {
+    g.beginPath();
+    for (var i = 0; i <= 120; i++) {
+      var a = i / 120 * 6.283185, k = 1 + amp * (.5 * Math.sin(3 * a + t * 1.3) + .32 * Math.sin(5 * a - t * 2.1) + .18 * Math.sin(11 * a + t * 3.2));
+      g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * r * k, c + Math.sin(a) * r * k);
     }
-    g.putImageData(img, 0, 0);
-  }
-  function stream(dt) {
-    var w = dust.clientWidth, h = dust.clientHeight; if (!w) return;
-    if (dust.width !== w) { dust.width = w; dust.height = h; }
-    var u = w / 26, cx = w / 2, cy = h / 2;
-    d2.clearRect(0, 0, w, h); d2.lineCap = 'round';
-    for (var i = 0; i < parts.length; i++) {
-      var p = parts[i], x0 = cx + Math.cos(p.a) * p.r * u, y0 = cy + Math.sin(p.a) * p.r * u * .36;
-      p.a += dt * 9 / Math.pow(p.r, 1.2); p.r -= dt * (.5 + 5 / p.r) * p.w;
-      if (p.r < 2.4) { p.r = 9 + Math.random() * 3.5; p.a = Math.random() * 6.283; continue; }
-      var x = cx + Math.cos(p.a) * p.r * u, y = cy + Math.sin(p.a) * p.r * u * .36;
-      if (Math.sin(p.a) < 0 && Math.hypot(x - cx, y - cy) < 2.7 * u) continue;        /* hidden behind the shadow */
-      d2.strokeStyle = 'rgba(255,' + (190 + (60 / p.r * 3 | 0)) + ',' + (120 + (300 / p.r | 0)) + ',' + Math.min(.9, (12.5 - p.r) / 5) + ')';
-      d2.lineWidth = p.w * 1.5; d2.beginPath(); d2.moveTo(x0 - (x - x0) * 2.5, y0 - (y - y0) * 2.5); d2.lineTo(x, y); d2.stroke();
-    }
+    g.closePath();
   }
   function f(now) {
     requestAnimationFrame(f);
-    var dt = Math.min(.05, (now - prev) / 1000); prev = now;
-    if (!(+sink.style.opacity > .01)) return;
-    if (!lut) { if (!asked) { asked = true; trace({ w: W, h: H, hx: HX, hy: HY, el: .17, rin: 1, rout: ROUT + 7 }, function (l) { lut = l; }); } return; }
-    stream(dt); acc += dt; if (acc > .045) { acc = 0; paint(now / 1000 + 20); }
+    if (!(+sink.style.opacity > .01) || now - last < 30) return;
+    last = now;
+    var size = Math.round(sink.clientWidth * Math.min(devicePixelRatio || 1, 1.5)); if (!size) return;
+    if (cv2.width !== size) cv2.width = cv2.height = size;
+    var t = now / 1000, c = size / 2, spin = -Math.PI / 2 + t * 6.283185 / 3.5, ring;
+    g.clearRect(0, 0, size, size);
+    if (g.createConicGradient) {
+      ring = g.createConicGradient(spin, c, c);
+      [[0, '246,200,120,0'], [.22, '246,200,120,.95'], [.3, '255,244,220,.9'], [.55, '185,122,47,.5'], [.72, '185,122,47,0'], [.88, '224,168,95,.7'], [1, '224,168,95,0']].forEach(function (x) { ring.addColorStop(x[0], 'rgba(' + x[1] + ')'); });
+    } else ring = 'rgba(224,168,95,.6)';
+    g.fillStyle = ring; edge(c, c * .9, t * .8, .09); g.fill();
+    var m = g.createRadialGradient(c, c, 0, c, c, c);
+    m.addColorStop(.44, 'rgba(0,0,0,0)'); m.addColorStop(.52, '#000'); m.addColorStop(.74, 'rgba(0,0,0,.4)'); m.addColorStop(.98, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, size, size); g.globalCompositeOperation = 'source-over';
+    edge(c, c * .52, t, .055);
+    g.fillStyle = '#000'; g.shadowColor = 'rgba(224,168,95,.75)'; g.shadowBlur = size * .07; g.fill(); g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,226,170,.85)'; g.lineWidth = Math.max(1, size / 300); g.stroke();
   }
   requestAnimationFrame(f);
 })();

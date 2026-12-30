@@ -116,9 +116,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .offer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:28px}.offer h3{font-size:24px}.offer small{color:var(--mute)}.offer .eyebrow{margin-bottom:8px}
 .offer>b{font:700 46px 'Space Grotesk';background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}@media(max-width:600px){.offer .btn{width:100%}}
 .next{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:16px;padding:22px 28px}.next small{color:var(--mute)}.next span{font:600 20px 'Space Grotesk'}
-/* the black hole the cards fall into */
-.void{position:fixed;left:50%;top:50%;width:min(150vw,660px);aspect-ratio:1.6;translate:-50% -50%;rotate:-9deg;z-index:-1;pointer-events:none;opacity:0;scale:var(--s,.6)}
-.void canvas{position:absolute;inset:0;width:100%;height:100%}
+/* the hole the cards fall into */
+.void{position:fixed;left:50%;top:50%;width:min(46vmin,340px);aspect-ratio:1;translate:-50% -50%;z-index:-1;pointer-events:none;opacity:0;scale:var(--s,.5)}
+.void canvas{width:100%;height:100%}
 @keyframes spin{to{rotate:360deg}}
 .falls{will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){.hero-track{height:auto}.hero{position:static;height:auto;min-height:100svh}.cue,.void{display:none}}
