@@ -23,7 +23,7 @@
 .tw-rail i{position:absolute;inset:0;background:linear-gradient(var(--gold-light),var(--gold));transform-origin:top;transform:scaleY(0);transition:transform .8s ease}
 .tw-step{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px 1fr;gap:0 6px;padding:9px 12px;border-radius:16px;border:1px solid transparent;opacity:.45;transition:opacity .45s,background .45s,border-color .45s}
 .tw-step:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.tw-step em{grid-row:span 2;font:600 12px/1.8 "Satoshi",ui-monospace,monospace;color:var(--gold);font-style:normal;letter-spacing:.1em}
+.tw-step em{grid-row:span 2;font:600 12px/1.8 "Switzer",ui-monospace,monospace;color:var(--gold);font-style:normal;letter-spacing:.1em}
 .tw-step h3{margin:0;font-size:17px;letter-spacing:-.01em;color:var(--text)}
 .tw-step p{margin:0;color:var(--text-2);font-size:13.5px;line-height:1.45;max-height:0;overflow:hidden;transition:max-height .5s,margin .5s}
 .tw-step.past{opacity:.66}

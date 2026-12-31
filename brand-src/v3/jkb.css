@@ -137,4 +137,5 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
 .sky{position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:-2;pointer-events:none}
 .falls{position:relative}
 
+.eyebrow,.meta span,.stats span,label,.pill,.cue,.logo{font-family:Switzer,system-ui,sans-serif}
 .meta,.shot p,.more{text-shadow:0 1px 3px #000,0 0 14px #000}

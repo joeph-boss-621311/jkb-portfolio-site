@@ -52,8 +52,8 @@
 
 :root {
   --font-display: 'Clash Display', system-ui, sans-serif;
-  --font-body: 'Satoshi', system-ui, sans-serif;
-  --font-mono: 'Satoshi', ui-monospace, monospace;
+  --font-body: 'Switzer', system-ui, sans-serif;
+  --font-mono: 'Switzer', ui-monospace, monospace;
   --font-serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
   --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
   --radius: 28px;
