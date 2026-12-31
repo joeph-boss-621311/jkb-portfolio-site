@@ -143,7 +143,7 @@
       ctx.lineWidth = Math.max(1.2, 2.2 / es * Math.max(1, s / 200)); ctx.strokeStyle = PALE(.95);
       EMB[i](); ctx.restore();
       // tag
-      ctx.fillStyle = PALE(.5 + .5 * near); ctx.font = '600 ' + Math.max(9, Math.min(15, w * .075)) + 'px Switzer, monospace';
+      ctx.fillStyle = PALE(.5 + .5 * near); ctx.font = '600 ' + Math.max(9, Math.min(15, w * .075)) + 'px Outfit, monospace';
       ctx.textAlign = 'center'; ctx.fillText('0' + (i + 1) + '  ' + NAMES[i], 0, h / 2 - h * .075);
       ctx.restore();
     }

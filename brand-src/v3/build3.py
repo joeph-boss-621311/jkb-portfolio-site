@@ -147,15 +147,29 @@ for _f in _g.glob(O+'/*.html'):
         _t=re.sub(r'(<a\b[^>]*href="https://wa\.me/2349159234190"[^>]*>)\+234[\d ]+(</a>)',r'\1Chat on WhatsApp\2',_t)
     if _t!=_s: open(_f,'w').write(_t)
 
-# fonts: Clash Display for headings, Switzer for text and labels (Fontshare, free for commercial use)
-FONTS='<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://cdn.fontshare.com" crossorigin><link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=switzer@300,400,500,700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+# fonts: boss picked style B on Dec 31: Unbounded headings (gold second line), Outfit text
+FONTS='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;600;800&family=Outfit:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+write('assets/css/type.css',"""body,input,textarea,select,.shot p,.lead,.more,.logo,.eyebrow,.meta span,.pill,.stats span,label,.cue{font-family:Outfit,system-ui,sans-serif!important}
+.btn,button{font-family:Outfit,system-ui,sans-serif!important;font-weight:600}
+h1,h2,h3,.price .amt,.stats b{font-family:Unbounded,sans-serif!important}
+h1,h2{text-transform:uppercase;font-weight:800;letter-spacing:-.03em;overflow-wrap:break-word}
+h1{font-size:clamp(28px,8.4vw,58px)!important;line-height:1.1!important}
+.detail-top h1{font-size:clamp(24px,7vw,56px)!important}
+h1 em,h2 em{font-family:Unbounded,sans-serif!important;font-style:normal;font-weight:800;font-size:1em;background:linear-gradient(180deg,#fff0cc 10%,#e9b45f 55%,#a8661f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(224,168,95,.55))}
+h3{font-weight:600}.shot h3,.card h3{font-size:19px!important}
+""")
 for _f in _g.glob(O+'/*.html')+_g.glob(O+'/assets/css/*.css')+_g.glob(O+'/assets/js/*.js'):
+    if _f.endswith('type.css'): continue
     _s=open(_f,encoding='utf-8').read(); _t=_s
-    if _f.endswith('.html') and 'api.fontshare.com' not in _t:
-        _t=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>',FONTS,_t,count=1)
+    if _f.endswith('.html'):
+        _t=re.sub(r'<link rel="preconnect"[^>]*(?:fontshare|fonts\.g)[^>]*>','',_t)
+        _t=re.sub(r'<link[^>]*href="https://(?:api\.fontshare\.com|fonts\.googleapis\.com/css2)[^"]*"[^>]*>','',_t)
+        _t=re.sub(r'<link rel="stylesheet" href="assets/css/type\.css[^>]*>','',_t)
+        _t=_t.replace('</head>',FONTS+'<link rel="stylesheet" href="assets/css/type.css?v='+V+'"></head>',1)
     elif _f.endswith('.css'):
-        _t=re.sub(r'@import url\([^)]*fonts\.googleapis[^)]*\);',"@import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=switzer@300,400,500,700&display=swap');",_t)
-    _t=_t.replace('Space Grotesk','Clash Display').replace('JetBrains Mono','Switzer')
-    _t=re.sub(r"""(['"])Inter\1""",r'\1Switzer\1',_t)
-    _t=re.sub(r'(font(?:-family)?:[^;{}<>]*?)\bInter\b(?=\s*[,;}"\x27])',r'\1Switzer',_t)
+        _t=re.sub(r"@import url\('https://api\.fontshare[^)]*\);","@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@300;600;800&family=Outfit:wght@300;400;500;600;700&display=swap');",_t)
+    for _a in ('Clash Display','Space Grotesk'): _t=_t.replace(_a,'Unbounded')
+    for _a in ('Switzer','Satoshi','JetBrains Mono'): _t=_t.replace(_a,'Outfit')
+    _t=re.sub(r"""(['"])Inter\1""",r'\1Outfit\1',_t)
+    _t=re.sub(r'(font(?:-family)?:[^;{}<>]*?)\bInter\b(?=\s*[,;}"\x27])',r'\1Outfit',_t)
     if _t!=_s: open(_f,'w',encoding='utf-8').write(_t)
