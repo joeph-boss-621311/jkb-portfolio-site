@@ -156,6 +156,7 @@ h1,h2{text-transform:uppercase;font-weight:800;letter-spacing:-.03em;overflow-wr
 h1{font-size:clamp(28px,8.4vw,58px)!important;line-height:1.1!important}
 .detail-top h1{font-size:clamp(24px,7vw,56px)!important}
 h1 em,h2 em{font-family:Unbounded,sans-serif!important;font-style:normal;font-weight:800;font-size:1em;background:linear-gradient(180deg,#fff0cc 10%,#e9b45f 55%,#a8661f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(224,168,95,.55))}
+h1 *,h2 *{font-family:Unbounded,sans-serif!important;font-style:normal!important;font-weight:800!important;letter-spacing:-.03em}
 h3{font-weight:600}.shot h3,.card h3{font-size:19px!important}
 """)
 for _f in _g.glob(O+'/*.html')+_g.glob(O+'/assets/css/*.css')+_g.glob(O+'/assets/js/*.js'):
