@@ -146,3 +146,16 @@ for _f in _g.glob(O+'/*.html'):
     if _f.endswith('contact.html'):
         _t=re.sub(r'(<a\b[^>]*href="https://wa\.me/2349159234190"[^>]*>)\+234[\d ]+(</a>)',r'\1Chat on WhatsApp\2',_t)
     if _t!=_s: open(_f,'w').write(_t)
+
+# fonts: Clash Display for headings, Satoshi for text and labels (Fontshare, free for commercial use)
+FONTS='<link rel="preconnect" href="https://api.fontshare.com"><link rel="preconnect" href="https://cdn.fontshare.com" crossorigin><link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@300,400,500,700&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+for _f in _g.glob(O+'/*.html')+_g.glob(O+'/assets/css/*.css')+_g.glob(O+'/assets/js/*.js'):
+    _s=open(_f,encoding='utf-8').read(); _t=_s
+    if _f.endswith('.html') and 'api.fontshare.com' not in _t:
+        _t=re.sub(r'<link[^>]*href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>',FONTS,_t,count=1)
+    elif _f.endswith('.css'):
+        _t=re.sub(r'@import url\([^)]*fonts\.googleapis[^)]*\);',"@import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@300,400,500,700&display=swap');",_t)
+    _t=_t.replace('Space Grotesk','Clash Display').replace('JetBrains Mono','Satoshi')
+    _t=re.sub(r"""(['"])Inter\1""",r'\1Satoshi\1',_t)
+    _t=re.sub(r'(font(?:-family)?:[^;{}<>]*?)\bInter\b(?=\s*[,;}"\x27])',r'\1Satoshi',_t)
+    if _t!=_s: open(_f,'w',encoding='utf-8').write(_t)

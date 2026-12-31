@@ -17,7 +17,7 @@ var seed = new Float32Array(N * 4), gal = new Float32Array(N * 3), hel = new Flo
 function markPoints() {
   var c = document.createElement('canvas'); c.width = 520; c.height = 200;
   var g = c.getContext('2d'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '700 170px "Space Grotesk", Arial, sans-serif'; g.fillText('JKB.', 260, 108);
+  g.font = '700 170px "Clash Display", Arial, sans-serif'; g.fillText('JKB.', 260, 108);
   var d = g.getImageData(0, 0, 520, 200).data, pts = [];
   for (var y = 0; y < 200; y += 2) for (var x = 0; x < 520; x += 2) if (d[(y * 520 + x) * 4 + 3] > 128) pts.push([(x - 260) / 100, -(y - 100) / 100]);
   return pts;
@@ -144,7 +144,7 @@ function initGL() {
   attr('aS', seed, 4); attr('aG', gal, 3); attr('aH', hel, 3); var mb = attr('aM', mark, 3);
   var U = {}; ['uT', 'uStage', 'uUnit', 'uDpr', 'uA', 'uSize', 'uForm', 'uRes', 'uC', 'uTilt', 'uTint', 'uLens', 'uE'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-  if (document.fonts) document.fonts.load('700 170px "Space Grotesk"').then(function () { fillMark(); gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferData(gl.ARRAY_BUFFER, mark, gl.STATIC_DRAW); });
+  if (document.fonts) document.fonts.load('700 170px "Clash Display"').then(function () { fillMark(); gl.bindBuffer(gl.ARRAY_BUFFER, mb); gl.bufferData(gl.ARRAY_BUFFER, mark, gl.STATIC_DRAW); });
   var count = N, slow = 0;
   draw = function (t, dt) {
     if (dt > .034) slow++; else if (slow) slow--;
