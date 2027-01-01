@@ -37,6 +37,13 @@ P={ # id: image, name, tag, line
 'wlbc':('/s/wlbc-1','WLBC Bethel','Client','Church website with an admin dashboard and prayer inbox.')}
 import json
 CASES={c['id']:c for c in json.load(open(H+'/cases.json',encoding='utf-8'))}
+# Shopify stores: their own section, not mixed into the other work
+SHOPS={ # id: name, tag, live, text (only what the store itself shows)
+'everglow':('Everglow Market','Client','https://everglowmarkets.com','Gift store in US dollars with New Year, Christmas and everyday collections, and a delivery date on each product.'),
+'lostinstyle':('LOSTINSTYLE','Client','https://lostinstyle.store','UK store in pounds: clothing, smart gadgets and Christmas gifts, with a gift planner.'),
+'colberts':('Colberts','Client','https://colbertia.com','Skin care, fashion, watches and gadgets, with a wishlist and a shop-the-look section.'),
+'luxe':('JKB Beauty Luxe','Our store','https://mjeu5k-bb.myshopify.com','Our South African store in rand: jewellery storage, make-up organisers and beauty tools, with gifts by budget.')}
+for i,(n,t,u,x) in SHOPS.items(): CASES[i]={'id':i,'name':n,'tag':t,'live':u,'text':x,'badge':'Shopify store','desk':[f'assets/shots/store-{i}-d.webp'],'phone':[f'assets/shots/store-{i}-p.webp']}
 def cover(c):
     if c['desk']: return f'<img src="{c["desk"][0]}" alt="{c["name"]} website" loading="lazy" decoding="async">'
     cls='tiles' if c['id']=='avyra' else 'phones'
@@ -44,7 +51,7 @@ def cover(c):
 def work(ids):
     out='<div class="work">'
     for i in ids:
-        c=CASES[i];img,n,tag,line=P.get(i,(None,c['name'],'Client',c['text']))
+        c=CASES[i];img,n,tag,line=P.get(i,(None,c['name'],c.get('tag','Client'),c['text']))
         out+=f'<article class="shot"><a class="screen" href="work-{i}.html">{cover(c)}</a><div class="meta"><h3>{n}</h3><span>{tag}</span></div><p>{line}</p><a class="more" href="work-{i}.html">See the project →</a></article>'
     return out+'</div>'
 STEPS=[('Listen','We start with your goal, your customers and your deadline.'),('Sketch','You see a layout and a look before any code is written.'),('Build','Fast pages that work on a phone first, with the forms and payments you need.'),('Launch','We connect your domain, test everything and you see it first.'),('Look after','Hosting, fixes and small changes stay with us.')]
@@ -75,6 +82,7 @@ write('index.html',head('JKB Global — Websites that bring you customers','Prem
 +hero("We're JKB Global",'Websites that <em>bring you customers</em>','Premium websites, stores and booking systems for coaches, dropshippers and growing businesses. Landing pages from $100.',msg,'book.html',stats)
 +sec('services',1,'What we build','Pick what <em>you need</em>','','<div class="cards">'+''.join(f'<article class="card glass"><small>0{i+1}</small><h3>{a}</h3><p>{b}</p></article>' for i,(a,b) in enumerate(S))+'</div><div class="row" style="margin-top:28px"><a class="btn" href="dropshipping.html">Dropshipping portfolios</a><a class="btn" href="online-store.html">Online stores</a><a class="btn" href="business-website.html">Business websites</a></div>')
 +sec('work',2,'Proof','Real work, <em>built by us</em>','Open any one to see more of it.',work(list(P))+'<div class="row" style="margin-top:90px"><a class="btn" href="projects.html">See every project →</a></div>')
++sec('shops',2,'Shopify','Shopify <em>builds</em>','Stores set up on Shopify. Open one to see it.',work(list(SHOPS)))
 +sec('process',3,'How it goes','Five clear <em>steps</em>','',steps())
 +sec('pricing',4,'Pricing','Clear prices, <em>no surprises</em>','Dropshipping portfolios are $70, with hosting at $10 a month.',prices())
 +end('a website',msg)+'</main>'+foot(msg))
@@ -100,7 +108,7 @@ KIND={'mason':0,'wenzel':0,'ethan':0,'andre':0,'safegate':3,'floatbook':3,'medic
 OFFER={0:('Dropshipping portfolio','$70','Hosting $10 a month'),2:('Multi-page website','$250','5-day delivery'),3:('Full stack build','$550','14-day delivery'),4:('Online store','$550','Frontend and backend')}
 ids=[i for i,c in CASES.items() if c['desk'] or c['phone']]
 for k,i in enumerate(ids):
-    c=CASES[i];name=c['name'];txt=P[i][3] if i in P else c['text'];o=OFFER[KIND.get(i,2)];msg=f'Hi JKB, I want something like {name}.'
+    c=CASES[i];name=c['name'];txt=P[i][3] if i in P else c['text'];o=('Shopify store','','Built around your brand') if i in SHOPS else OFFER[KIND.get(i,2)];msg=f'Hi JKB, I want something like {name}.'
     live=f'<a class="btn" href="{c["live"]}" target="_blank" rel="noopener">Visit the live site ↗</a>' if c['live'] else ''
     desk=''.join(f'<figure class="win glass"><figcaption><i></i><i></i><i></i></figcaption><img src="{x}" alt="{name} desktop screen {n+1}" loading="{"eager" if n==0 else "lazy"}"></figure>' for n,x in enumerate(c['desk']))
     if i=='avyra': ph='<div class="tilerow">'+''.join(f'<img class="glass" src="{x}" alt="{name} ad creative {n+1}" loading="lazy">' for n,x in enumerate(c['phone']))+'</div>'
@@ -111,7 +119,7 @@ for k,i in enumerate(ids):
     +f'<section class="detail-top" data-stage="1"><div class="wrap"><a class="back" href="projects.html">← All projects</a><p class="eyebrow">{c["badge"]}</p><h1>{name}</h1><p class="lead">{txt}</p><div class="row"><a class="btn gold" href="{wa(msg)}">I want one like this →</a>{live}</div></div></section>'
     +f'<section class="detail-pics" data-stage="2"><div class="wrap">{pics}</div></section>'
     +f'<section id="start" data-stage="4"><div class="wrap"><div class="offer glass"><div><p class="eyebrow">A similar build</p><h3>{o[0]}</h3><small>{o[2]}</small></div><b>{o[1]}</b><a class="btn gold" href="{wa(msg)}">Ask on WhatsApp</a></div><a class="next glass" href="work-{nxt["id"]}.html"><small>Next project</small><span>{nxt["name"]} →</span></a></div></section></main>'+foot(msg).replace('href="#start">Get a quote','href="book.html">Book a call'))
-write('projects.html',head('Our work — JKB','Websites, stores and apps built by JKB.')+nav('Hi JKB, I saw your work and want a website.')+'<main><section class="detail-top" data-stage="1"><div class="wrap"><p class="eyebrow">Our work</p><h1>Built <em>by us</em></h1><p class="lead">Client sites and our own products. Open one to see every screen.</p></div></section><section id="work" data-stage="2" style="padding-top:0"><div class="wrap">'+work(ids)+'</div></section></main>'+foot('Hi JKB, I saw your work and want a website.').replace('href="#start">Get a quote','href="book.html">Book a call'))
+write('projects.html',head('Our work — JKB','Websites, stores and apps built by JKB.')+nav('Hi JKB, I saw your work and want a website.')+'<main><section class="detail-top" data-stage="1"><div class="wrap"><p class="eyebrow">Our work</p><h1>Built <em>by us</em></h1><p class="lead">Client sites and our own products. Open one to see every screen.</p></div></section><section id="work" data-stage="2" style="padding-top:0"><div class="wrap">'+work([i for i in ids if i not in SHOPS])+'</div></section>'+sec('shops',2,'Shopify','Shopify <em>builds</em>','Stores set up on Shopify.',work(list(SHOPS)))+'</main>'+foot('Hi JKB, I saw your work and want a website.').replace('href="#start">Get a quote','href="book.html">Book a call'))
 # the other pages join the same universe
 for n in ['book.html','start.html','contact.html','ventures.html','safegate.html','trading.html','luxe.html']:
     p=O+'/'+n; s=open(p,encoding='utf-8').read()
