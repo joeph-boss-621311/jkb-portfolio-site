@@ -43,7 +43,7 @@ SHOPS={ # id: name, tag, live, text (only what the store itself shows)
 'lostinstyle':('LOSTINSTYLE','Client','https://lostinstyle.store','UK store in pounds: clothing, smart gadgets and Christmas gifts, with a gift planner.'),
 'colberts':('Colberts','Client','https://colbertia.com','Skin care, fashion, watches and gadgets, with a wishlist and a shop-the-look section.'),
 'luxe':('JKB Beauty Luxe','Our store','https://mjeu5k-bb.myshopify.com','Our South African store in rand: jewellery storage, make-up organisers and beauty tools, with gifts by budget.')}
-for i,(n,t,u,x) in SHOPS.items(): CASES[i]={'id':i,'name':n,'tag':t,'live':u,'text':x,'badge':'Shopify store','desk':[f'assets/shots/store-{i}-d.webp'],'phone':[f'assets/shots/store-{i}-p.webp']}
+for i,(n,t,u,x) in SHOPS.items(): CASES[i]={'id':i,'name':n,'tag':t,'live':u,'text':x,'badge':'Shopify store','desk':[f'assets/shots/store-{i}-d.webp?v={V}'],'phone':[f'assets/shots/store-{i}-p.webp?v={V}']}
 def cover(c):
     if c['desk']: return f'<img src="{c["desk"][0]}" alt="{c["name"]} website" loading="lazy" decoding="async">'
     cls='tiles' if c['id']=='avyra' else 'phones'
